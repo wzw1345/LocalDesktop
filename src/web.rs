@@ -19,6 +19,8 @@ use crate::state::{
 };
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
+const LICENSE_TEXT: &str = include_str!("../LICENSE");
+const THIRD_PARTY_LICENSES_TEXT: &str = include_str!("../THIRD_PARTY_LICENSES.txt");
 
 fn build_status(state: &AppState) -> StatusResponse {
     let screen = state.screen_bounds.read().ok().and_then(|guard| *guard);
@@ -48,6 +50,24 @@ pub async fn index() -> Response {
         .header(header::CONTENT_TYPE, "text/html; charset=utf-8")
         .header(header::CACHE_CONTROL, "no-store")
         .body(Body::from(INDEX_HTML))
+        .unwrap()
+}
+
+pub async fn license() -> Response {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+        .header(header::CACHE_CONTROL, "no-store")
+        .body(Body::from(LICENSE_TEXT))
+        .unwrap()
+}
+
+pub async fn third_party_licenses() -> Response {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+        .header(header::CACHE_CONTROL, "no-store")
+        .body(Body::from(THIRD_PARTY_LICENSES_TEXT))
         .unwrap()
 }
 

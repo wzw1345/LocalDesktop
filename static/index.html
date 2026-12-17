@@ -871,6 +871,79 @@
     font-size: 13px;
   }
 
+
+  .site-footer {
+    margin-top: 26px;
+    padding: 18px 2px 10px;
+    border-top: 1px solid var(--border-soft);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .site-footer h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .license-intro {
+    margin: 0 0 12px;
+  }
+
+  .license-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .license-table th,
+  .license-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border-soft);
+    text-align: left;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  .license-table th {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .license-table td:last-child {
+    white-space: normal;
+    word-break: break-all;
+  }
+
+  .license-details {
+    margin-top: 12px;
+  }
+
+  .license-details summary {
+    cursor: pointer;
+    color: var(--text);
+    font-size: 12.5px;
+    padding: 6px 0;
+  }
+
+  .license-details .table-wrap {
+    margin-top: 8px;
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+  }
+
   #toast {
     position: fixed;
     left: 50%;
@@ -1185,6 +1258,235 @@
       </div>
     </section>
   </main>
+    <footer class="site-footer" id="open-source">
+      <h2>开源许可</h2>
+      <p class="license-intro">LocalDesktop 基于 <a href="/license" target="_blank" rel="noreferrer">Apache License 2.0</a> 发布。以下为直接依赖的开源项目及其许可证；完整第三方组件清单与许可证全文见 <a href="/licenses" target="_blank" rel="noreferrer">THIRD_PARTY_LICENSES.txt</a>。</p>
+      <div class="table-wrap">
+        <table class="license-table">
+          <thead>
+            <tr><th>直接依赖</th><th>版本</th><th>许可证</th><th>项目地址</th></tr>
+          </thead>
+          <tbody>
+<tr><td>anyhow</td><td>1.0.105</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/anyhow" target="_blank" rel="noreferrer">https://github.com/dtolnay/anyhow</a></td></tr>
+<tr><td>axum</td><td>0.8.9</td><td>MIT</td><td><a href="https://github.com/tokio-rs/axum" target="_blank" rel="noreferrer">https://github.com/tokio-rs/axum</a></td></tr>
+<tr><td>enigo</td><td>0.6.1</td><td>MIT</td><td><a href="https://github.com/enigo-rs/enigo" target="_blank" rel="noreferrer">https://github.com/enigo-rs/enigo</a></td></tr>
+<tr><td>futures-util</td><td>0.3.34</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/futures-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/futures-rs</a></td></tr>
+<tr><td>image</td><td>0.24.9</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/image-rs/image" target="_blank" rel="noreferrer">https://github.com/image-rs/image</a></td></tr>
+<tr><td>screenshots</td><td>0.8.10</td><td>Apache-2.0</td><td><a href="https://github.com/nashaofu/screenshots-rs.git" target="_blank" rel="noreferrer">https://github.com/nashaofu/screenshots-rs.git</a></td></tr>
+<tr><td>serde</td><td>1.0.230</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/serde-rs/serde" target="_blank" rel="noreferrer">https://github.com/serde-rs/serde</a></td></tr>
+<tr><td>serde_json</td><td>1.0.157</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/serde-rs/json" target="_blank" rel="noreferrer">https://github.com/serde-rs/json</a></td></tr>
+<tr><td>sysinfo</td><td>0.40.5</td><td>MIT</td><td><a href="https://github.com/GuillaumeGomez/sysinfo" target="_blank" rel="noreferrer">https://github.com/GuillaumeGomez/sysinfo</a></td></tr>
+<tr><td>tokio</td><td>1.54.2</td><td>MIT</td><td><a href="https://github.com/tokio-rs/tokio" target="_blank" rel="noreferrer">https://github.com/tokio-rs/tokio</a></td></tr>
+<tr><td>libc</td><td>0.2.191</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/libc" target="_blank" rel="noreferrer">https://github.com/rust-lang/libc</a></td></tr>
+<tr><td>x11-dl</td><td>2.21.0</td><td>MIT</td><td><a href="https://github.com/AltF02/x11-rs.git" target="_blank" rel="noreferrer">https://github.com/AltF02/x11-rs.git</a></td></tr>
+<tr><td>windows-sys</td><td>0.61.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="license-details">
+        <summary>查看全部第三方组件（191 个，含传递依赖）</summary>
+        <div class="table-wrap">
+          <table class="license-table">
+            <thead>
+              <tr><th>组件</th><th>版本</th><th>许可证</th><th>项目地址</th></tr>
+            </thead>
+            <tbody>
+<tr><td>adler2</td><td>2.0.1</td><td>0BSD OR MIT OR Apache-2.0</td><td><a href="https://github.com/oyvindln/adler2" target="_blank" rel="noreferrer">https://github.com/oyvindln/adler2</a></td></tr>
+<tr><td>anyhow</td><td>1.0.105</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/anyhow" target="_blank" rel="noreferrer">https://github.com/dtolnay/anyhow</a></td></tr>
+<tr><td>atomic-waker</td><td>1.1.2</td><td>Apache-2.0 OR MIT</td><td><a href="https://github.com/smol-rs/atomic-waker" target="_blank" rel="noreferrer">https://github.com/smol-rs/atomic-waker</a></td></tr>
+<tr><td>autocfg</td><td>1.5.2</td><td>Apache-2.0 OR MIT</td><td><a href="https://github.com/cuviper/autocfg" target="_blank" rel="noreferrer">https://github.com/cuviper/autocfg</a></td></tr>
+<tr><td>axum</td><td>0.8.9</td><td>MIT</td><td><a href="https://github.com/tokio-rs/axum" target="_blank" rel="noreferrer">https://github.com/tokio-rs/axum</a></td></tr>
+<tr><td>axum-core</td><td>0.5.6</td><td>MIT</td><td><a href="https://github.com/tokio-rs/axum" target="_blank" rel="noreferrer">https://github.com/tokio-rs/axum</a></td></tr>
+<tr><td>base64</td><td>0.22.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/marshallpierce/rust-base64" target="_blank" rel="noreferrer">https://github.com/marshallpierce/rust-base64</a></td></tr>
+<tr><td>bit_field</td><td>0.10.4</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/phil-opp/rust-bit-field" target="_blank" rel="noreferrer">https://github.com/phil-opp/rust-bit-field</a></td></tr>
+<tr><td>bitflags</td><td>1.3.2</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/bitflags/bitflags" target="_blank" rel="noreferrer">https://github.com/bitflags/bitflags</a></td></tr>
+<tr><td>bitflags</td><td>2.13.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/bitflags/bitflags" target="_blank" rel="noreferrer">https://github.com/bitflags/bitflags</a></td></tr>
+<tr><td>block-buffer</td><td>0.10.4</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/RustCrypto/utils" target="_blank" rel="noreferrer">https://github.com/RustCrypto/utils</a></td></tr>
+<tr><td>bytemuck</td><td>1.25.2</td><td>Zlib OR Apache-2.0 OR MIT</td><td><a href="https://github.com/Lokathor/bytemuck" target="_blank" rel="noreferrer">https://github.com/Lokathor/bytemuck</a></td></tr>
+<tr><td>byteorder</td><td>1.5.1</td><td>Unlicense OR MIT</td><td><a href="https://github.com/BurntSushi/byteorder" target="_blank" rel="noreferrer">https://github.com/BurntSushi/byteorder</a></td></tr>
+<tr><td>bytes</td><td>1.12.2</td><td>MIT</td><td><a href="https://github.com/tokio-rs/bytes" target="_blank" rel="noreferrer">https://github.com/tokio-rs/bytes</a></td></tr>
+<tr><td>cc</td><td>1.14.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/cc-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/cc-rs</a></td></tr>
+<tr><td>cfg-if</td><td>1.0.5</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/cfg-if" target="_blank" rel="noreferrer">https://github.com/rust-lang/cfg-if</a></td></tr>
+<tr><td>color_quant</td><td>1.1.0</td><td>MIT</td><td><a href="https://github.com/image-rs/color_quant.git" target="_blank" rel="noreferrer">https://github.com/image-rs/color_quant.git</a></td></tr>
+<tr><td>cpufeatures</td><td>0.2.17</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/RustCrypto/utils" target="_blank" rel="noreferrer">https://github.com/RustCrypto/utils</a></td></tr>
+<tr><td>crc32fast</td><td>1.5.6</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/srijs/rust-crc32fast" target="_blank" rel="noreferrer">https://github.com/srijs/rust-crc32fast</a></td></tr>
+<tr><td>crossbeam-deque</td><td>0.8.8</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/crossbeam-rs/crossbeam" target="_blank" rel="noreferrer">https://github.com/crossbeam-rs/crossbeam</a></td></tr>
+<tr><td>crossbeam-epoch</td><td>0.9.21</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/crossbeam-rs/crossbeam" target="_blank" rel="noreferrer">https://github.com/crossbeam-rs/crossbeam</a></td></tr>
+<tr><td>crossbeam-utils</td><td>0.8.23</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/crossbeam-rs/crossbeam" target="_blank" rel="noreferrer">https://github.com/crossbeam-rs/crossbeam</a></td></tr>
+<tr><td>crypto-common</td><td>0.1.7</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/RustCrypto/traits" target="_blank" rel="noreferrer">https://github.com/RustCrypto/traits</a></td></tr>
+<tr><td>data-encoding</td><td>2.11.1</td><td>MIT</td><td><a href="https://github.com/ia0/data-encoding" target="_blank" rel="noreferrer">https://github.com/ia0/data-encoding</a></td></tr>
+<tr><td>dbus</td><td>0.9.12</td><td>Apache-2.0/MIT</td><td><a href="https://github.com/diwic/dbus-rs" target="_blank" rel="noreferrer">https://github.com/diwic/dbus-rs</a></td></tr>
+<tr><td>digest</td><td>0.10.7</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/RustCrypto/traits" target="_blank" rel="noreferrer">https://github.com/RustCrypto/traits</a></td></tr>
+<tr><td>display-info</td><td>0.4.8</td><td>Apache-2.0</td><td><a href="https://github.com/nashaofu/display-info.git" target="_blank" rel="noreferrer">https://github.com/nashaofu/display-info.git</a></td></tr>
+<tr><td>dlib</td><td>0.5.3</td><td>MIT</td><td><a href="https://github.com/elinorbgr/dlib" target="_blank" rel="noreferrer">https://github.com/elinorbgr/dlib</a></td></tr>
+<tr><td>downcast-rs</td><td>1.2.1</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/marcianx/downcast-rs" target="_blank" rel="noreferrer">https://github.com/marcianx/downcast-rs</a></td></tr>
+<tr><td>either</td><td>1.19.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rayon-rs/either" target="_blank" rel="noreferrer">https://github.com/rayon-rs/either</a></td></tr>
+<tr><td>enigo</td><td>0.6.1</td><td>MIT</td><td><a href="https://github.com/enigo-rs/enigo" target="_blank" rel="noreferrer">https://github.com/enigo-rs/enigo</a></td></tr>
+<tr><td>errno</td><td>0.3.14</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/lambda-fairy/rust-errno" target="_blank" rel="noreferrer">https://github.com/lambda-fairy/rust-errno</a></td></tr>
+<tr><td>exr</td><td>1.74.3</td><td>BSD-3-Clause</td><td><a href="https://github.com/johannesvollmer/exrs" target="_blank" rel="noreferrer">https://github.com/johannesvollmer/exrs</a></td></tr>
+<tr><td>fdeflate</td><td>0.3.7</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/image-rs/fdeflate" target="_blank" rel="noreferrer">https://github.com/image-rs/fdeflate</a></td></tr>
+<tr><td>find-msvc-tools</td><td>0.1.18</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/cc-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/cc-rs</a></td></tr>
+<tr><td>flate2</td><td>1.1.11</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/flate2-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/flate2-rs</a></td></tr>
+<tr><td>form_urlencoded</td><td>1.2.3</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/servo/rust-url" target="_blank" rel="noreferrer">https://github.com/servo/rust-url</a></td></tr>
+<tr><td>futures-core</td><td>0.3.34</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/futures-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/futures-rs</a></td></tr>
+<tr><td>futures-macro</td><td>0.3.34</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/futures-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/futures-rs</a></td></tr>
+<tr><td>futures-sink</td><td>0.3.34</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/futures-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/futures-rs</a></td></tr>
+<tr><td>futures-task</td><td>0.3.34</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/futures-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/futures-rs</a></td></tr>
+<tr><td>futures-util</td><td>0.3.34</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/futures-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/futures-rs</a></td></tr>
+<tr><td>fxhash</td><td>0.2.1</td><td>Apache-2.0/MIT</td><td><a href="https://github.com/cbreeden/fxhash" target="_blank" rel="noreferrer">https://github.com/cbreeden/fxhash</a></td></tr>
+<tr><td>generic-array</td><td>0.14.7</td><td>MIT</td><td><a href="https://github.com/fizyk20/generic-array.git" target="_blank" rel="noreferrer">https://github.com/fizyk20/generic-array.git</a></td></tr>
+<tr><td>gethostname</td><td>1.1.0</td><td>Apache-2.0</td><td><a href="https://codeberg.org/swsnr/gethostname.rs.git" target="_blank" rel="noreferrer">https://codeberg.org/swsnr/gethostname.rs.git</a></td></tr>
+<tr><td>getrandom</td><td>0.3.4</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-random/getrandom" target="_blank" rel="noreferrer">https://github.com/rust-random/getrandom</a></td></tr>
+<tr><td>gif</td><td>0.13.3</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/image-rs/image-gif" target="_blank" rel="noreferrer">https://github.com/image-rs/image-gif</a></td></tr>
+<tr><td>half</td><td>2.7.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/VoidStarKat/half-rs" target="_blank" rel="noreferrer">https://github.com/VoidStarKat/half-rs</a></td></tr>
+<tr><td>http</td><td>1.6.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/hyperium/http" target="_blank" rel="noreferrer">https://github.com/hyperium/http</a></td></tr>
+<tr><td>http-body</td><td>1.1.0</td><td>MIT</td><td><a href="https://github.com/hyperium/http-body" target="_blank" rel="noreferrer">https://github.com/hyperium/http-body</a></td></tr>
+<tr><td>http-body-util</td><td>0.1.5</td><td>MIT</td><td><a href="https://github.com/hyperium/http-body" target="_blank" rel="noreferrer">https://github.com/hyperium/http-body</a></td></tr>
+<tr><td>httparse</td><td>1.10.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/seanmonstar/httparse" target="_blank" rel="noreferrer">https://github.com/seanmonstar/httparse</a></td></tr>
+<tr><td>httpdate</td><td>1.0.4</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/pyfisch/httpdate" target="_blank" rel="noreferrer">https://github.com/pyfisch/httpdate</a></td></tr>
+<tr><td>hyper</td><td>1.13.1</td><td>MIT</td><td><a href="https://github.com/hyperium/hyper" target="_blank" rel="noreferrer">https://github.com/hyperium/hyper</a></td></tr>
+<tr><td>hyper-util</td><td>0.1.22</td><td>MIT</td><td><a href="https://github.com/hyperium/hyper-util" target="_blank" rel="noreferrer">https://github.com/hyperium/hyper-util</a></td></tr>
+<tr><td>image</td><td>0.24.9</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/image-rs/image" target="_blank" rel="noreferrer">https://github.com/image-rs/image</a></td></tr>
+<tr><td>io-lifetimes</td><td>1.0.11</td><td>Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT</td><td><a href="https://github.com/sunfishcode/io-lifetimes" target="_blank" rel="noreferrer">https://github.com/sunfishcode/io-lifetimes</a></td></tr>
+<tr><td>itoa</td><td>1.0.19</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/itoa" target="_blank" rel="noreferrer">https://github.com/dtolnay/itoa</a></td></tr>
+<tr><td>jpeg-decoder</td><td>0.3.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/image-rs/jpeg-decoder" target="_blank" rel="noreferrer">https://github.com/image-rs/jpeg-decoder</a></td></tr>
+<tr><td>lebe</td><td>0.5.3</td><td>BSD-3-Clause</td><td><a href="https://github.com/johannesvollmer/lebe" target="_blank" rel="noreferrer">https://github.com/johannesvollmer/lebe</a></td></tr>
+<tr><td>libc</td><td>0.2.191</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/libc" target="_blank" rel="noreferrer">https://github.com/rust-lang/libc</a></td></tr>
+<tr><td>libdbus-sys</td><td>0.2.7</td><td>Apache-2.0/MIT</td><td><a href="https://github.com/diwic/dbus-rs" target="_blank" rel="noreferrer">https://github.com/diwic/dbus-rs</a></td></tr>
+<tr><td>libloading</td><td>0.8.9</td><td>ISC</td><td><a href="https://github.com/nagisa/rust_libloading/" target="_blank" rel="noreferrer">https://github.com/nagisa/rust_libloading/</a></td></tr>
+<tr><td>libwayshot</td><td>0.2.0</td><td>BSD-2-Clause</td><td><a href="https://git.sr.ht/~shinyzenith/wayshot" target="_blank" rel="noreferrer">https://git.sr.ht/~shinyzenith/wayshot</a></td></tr>
+<tr><td>linux-raw-sys</td><td>0.12.1</td><td>Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT</td><td><a href="https://github.com/sunfishcode/linux-raw-sys" target="_blank" rel="noreferrer">https://github.com/sunfishcode/linux-raw-sys</a></td></tr>
+<tr><td>lock_api</td><td>0.4.14</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/Amanieu/parking_lot" target="_blank" rel="noreferrer">https://github.com/Amanieu/parking_lot</a></td></tr>
+<tr><td>log</td><td>0.4.35</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/log" target="_blank" rel="noreferrer">https://github.com/rust-lang/log</a></td></tr>
+<tr><td>matchit</td><td>0.8.4</td><td>MIT AND BSD-3-Clause</td><td><a href="https://github.com/ibraheemdev/matchit" target="_blank" rel="noreferrer">https://github.com/ibraheemdev/matchit</a></td></tr>
+<tr><td>memchr</td><td>2.8.4</td><td>Unlicense OR MIT</td><td><a href="https://github.com/BurntSushi/memchr" target="_blank" rel="noreferrer">https://github.com/BurntSushi/memchr</a></td></tr>
+<tr><td>memmap2</td><td>0.7.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/RazrFalcon/memmap2-rs" target="_blank" rel="noreferrer">https://github.com/RazrFalcon/memmap2-rs</a></td></tr>
+<tr><td>memmap2</td><td>0.9.12</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/RazrFalcon/memmap2-rs" target="_blank" rel="noreferrer">https://github.com/RazrFalcon/memmap2-rs</a></td></tr>
+<tr><td>memoffset</td><td>0.7.1</td><td>MIT</td><td><a href="https://github.com/Gilnaa/memoffset" target="_blank" rel="noreferrer">https://github.com/Gilnaa/memoffset</a></td></tr>
+<tr><td>mime</td><td>0.3.18</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/hyperium/mime" target="_blank" rel="noreferrer">https://github.com/hyperium/mime</a></td></tr>
+<tr><td>miniz_oxide</td><td>0.8.9</td><td>MIT OR Zlib OR Apache-2.0</td><td><a href="https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide" target="_blank" rel="noreferrer">https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide</a></td></tr>
+<tr><td>miniz_oxide</td><td>0.9.1</td><td>MIT OR Zlib OR Apache-2.0</td><td><a href="https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide" target="_blank" rel="noreferrer">https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide</a></td></tr>
+<tr><td>mio</td><td>1.2.6</td><td>MIT</td><td><a href="https://github.com/tokio-rs/mio" target="_blank" rel="noreferrer">https://github.com/tokio-rs/mio</a></td></tr>
+<tr><td>multiversion</td><td>0.8.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/calebzulawski/multiversion" target="_blank" rel="noreferrer">https://github.com/calebzulawski/multiversion</a></td></tr>
+<tr><td>multiversion-macros</td><td>0.8.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/calebzulawski/multiversion" target="_blank" rel="noreferrer">https://github.com/calebzulawski/multiversion</a></td></tr>
+<tr><td>nix</td><td>0.26.4</td><td>MIT</td><td><a href="https://github.com/nix-rust/nix" target="_blank" rel="noreferrer">https://github.com/nix-rust/nix</a></td></tr>
+<tr><td>nom</td><td>8.0.0</td><td>MIT</td><td><a href="https://github.com/rust-bakery/nom" target="_blank" rel="noreferrer">https://github.com/rust-bakery/nom</a></td></tr>
+<tr><td>ntapi</td><td>0.4.3</td><td>Apache-2.0 OR MIT</td><td><a href="https://github.com/MSxDOS/ntapi" target="_blank" rel="noreferrer">https://github.com/MSxDOS/ntapi</a></td></tr>
+<tr><td>num-traits</td><td>0.2.19</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-num/num-traits" target="_blank" rel="noreferrer">https://github.com/rust-num/num-traits</a></td></tr>
+<tr><td>once_cell</td><td>1.21.4</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/matklad/once_cell" target="_blank" rel="noreferrer">https://github.com/matklad/once_cell</a></td></tr>
+<tr><td>parking_lot</td><td>0.12.5</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/Amanieu/parking_lot" target="_blank" rel="noreferrer">https://github.com/Amanieu/parking_lot</a></td></tr>
+<tr><td>parking_lot_core</td><td>0.9.12</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/Amanieu/parking_lot" target="_blank" rel="noreferrer">https://github.com/Amanieu/parking_lot</a></td></tr>
+<tr><td>percent-encoding</td><td>2.3.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/servo/rust-url/" target="_blank" rel="noreferrer">https://github.com/servo/rust-url/</a></td></tr>
+<tr><td>pin-project-lite</td><td>0.2.19</td><td>Apache-2.0 OR MIT</td><td><a href="https://github.com/taiki-e/pin-project-lite" target="_blank" rel="noreferrer">https://github.com/taiki-e/pin-project-lite</a></td></tr>
+<tr><td>pin-utils</td><td>0.1.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/pin-utils" target="_blank" rel="noreferrer">https://github.com/rust-lang/pin-utils</a></td></tr>
+<tr><td>pkg-config</td><td>0.3.34</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/pkg-config-rs" target="_blank" rel="noreferrer">https://github.com/rust-lang/pkg-config-rs</a></td></tr>
+<tr><td>png</td><td>0.17.16</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/image-rs/image-png" target="_blank" rel="noreferrer">https://github.com/image-rs/image-png</a></td></tr>
+<tr><td>ppv-lite86</td><td>0.2.21</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/cryptocorrosion/cryptocorrosion" target="_blank" rel="noreferrer">https://github.com/cryptocorrosion/cryptocorrosion</a></td></tr>
+<tr><td>proc-macro2</td><td>1.0.107</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/proc-macro2" target="_blank" rel="noreferrer">https://github.com/dtolnay/proc-macro2</a></td></tr>
+<tr><td>qoi</td><td>0.4.1</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/aldanor/qoi-rust" target="_blank" rel="noreferrer">https://github.com/aldanor/qoi-rust</a></td></tr>
+<tr><td>quick-xml</td><td>0.28.2</td><td>MIT</td><td><a href="https://github.com/tafia/quick-xml" target="_blank" rel="noreferrer">https://github.com/tafia/quick-xml</a></td></tr>
+<tr><td>quick-xml</td><td>0.41.0</td><td>MIT</td><td><a href="https://github.com/tafia/quick-xml" target="_blank" rel="noreferrer">https://github.com/tafia/quick-xml</a></td></tr>
+<tr><td>quote</td><td>1.0.47</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/quote" target="_blank" rel="noreferrer">https://github.com/dtolnay/quote</a></td></tr>
+<tr><td>rand</td><td>0.9.5</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-random/rand" target="_blank" rel="noreferrer">https://github.com/rust-random/rand</a></td></tr>
+<tr><td>rand_chacha</td><td>0.9.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-random/rand" target="_blank" rel="noreferrer">https://github.com/rust-random/rand</a></td></tr>
+<tr><td>rand_core</td><td>0.9.5</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-random/rand" target="_blank" rel="noreferrer">https://github.com/rust-random/rand</a></td></tr>
+<tr><td>rayon</td><td>1.12.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rayon-rs/rayon" target="_blank" rel="noreferrer">https://github.com/rayon-rs/rayon</a></td></tr>
+<tr><td>rayon-core</td><td>1.13.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rayon-rs/rayon" target="_blank" rel="noreferrer">https://github.com/rayon-rs/rayon</a></td></tr>
+<tr><td>rustix</td><td>1.1.6</td><td>Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT</td><td><a href="https://github.com/bytecodealliance/rustix" target="_blank" rel="noreferrer">https://github.com/bytecodealliance/rustix</a></td></tr>
+<tr><td>ryu</td><td>1.0.23</td><td>Apache-2.0 OR BSL-1.0</td><td><a href="https://github.com/dtolnay/ryu" target="_blank" rel="noreferrer">https://github.com/dtolnay/ryu</a></td></tr>
+<tr><td>scoped-tls</td><td>1.0.1</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/alexcrichton/scoped-tls" target="_blank" rel="noreferrer">https://github.com/alexcrichton/scoped-tls</a></td></tr>
+<tr><td>scopeguard</td><td>1.2.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/bluss/scopeguard" target="_blank" rel="noreferrer">https://github.com/bluss/scopeguard</a></td></tr>
+<tr><td>screenshots</td><td>0.8.10</td><td>Apache-2.0</td><td><a href="https://github.com/nashaofu/screenshots-rs.git" target="_blank" rel="noreferrer">https://github.com/nashaofu/screenshots-rs.git</a></td></tr>
+<tr><td>serde</td><td>1.0.230</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/serde-rs/serde" target="_blank" rel="noreferrer">https://github.com/serde-rs/serde</a></td></tr>
+<tr><td>serde_core</td><td>1.0.230</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/serde-rs/serde" target="_blank" rel="noreferrer">https://github.com/serde-rs/serde</a></td></tr>
+<tr><td>serde_derive</td><td>1.0.230</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/serde-rs/serde" target="_blank" rel="noreferrer">https://github.com/serde-rs/serde</a></td></tr>
+<tr><td>serde_json</td><td>1.0.157</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/serde-rs/json" target="_blank" rel="noreferrer">https://github.com/serde-rs/json</a></td></tr>
+<tr><td>serde_path_to_error</td><td>0.1.20</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/path-to-error" target="_blank" rel="noreferrer">https://github.com/dtolnay/path-to-error</a></td></tr>
+<tr><td>serde_urlencoded</td><td>0.7.1</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/nox/serde_urlencoded" target="_blank" rel="noreferrer">https://github.com/nox/serde_urlencoded</a></td></tr>
+<tr><td>sha1</td><td>0.10.7</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/RustCrypto/hashes" target="_blank" rel="noreferrer">https://github.com/RustCrypto/hashes</a></td></tr>
+<tr><td>shlex</td><td>2.0.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/comex/rust-shlex" target="_blank" rel="noreferrer">https://github.com/comex/rust-shlex</a></td></tr>
+<tr><td>signal-hook-registry</td><td>1.4.8</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/vorner/signal-hook" target="_blank" rel="noreferrer">https://github.com/vorner/signal-hook</a></td></tr>
+<tr><td>simd-adler32</td><td>0.3.10</td><td>MIT</td><td><a href="https://github.com/mcountryman/simd-adler32" target="_blank" rel="noreferrer">https://github.com/mcountryman/simd-adler32</a></td></tr>
+<tr><td>slab</td><td>0.4.12</td><td>MIT</td><td><a href="https://github.com/tokio-rs/slab" target="_blank" rel="noreferrer">https://github.com/tokio-rs/slab</a></td></tr>
+<tr><td>smallvec</td><td>1.16.6</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/smallvec/smallvec" target="_blank" rel="noreferrer">https://github.com/smallvec/smallvec</a></td></tr>
+<tr><td>socket2</td><td>0.6.7</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/rust-lang/socket2" target="_blank" rel="noreferrer">https://github.com/rust-lang/socket2</a></td></tr>
+<tr><td>syn</td><td>2.0.119</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/syn" target="_blank" rel="noreferrer">https://github.com/dtolnay/syn</a></td></tr>
+<tr><td>syn</td><td>3.0.10</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/syn" target="_blank" rel="noreferrer">https://github.com/dtolnay/syn</a></td></tr>
+<tr><td>sync_wrapper</td><td>1.0.3</td><td>Apache-2.0</td><td><a href="https://github.com/Actyx/sync_wrapper" target="_blank" rel="noreferrer">https://github.com/Actyx/sync_wrapper</a></td></tr>
+<tr><td>sysinfo</td><td>0.40.5</td><td>MIT</td><td><a href="https://github.com/GuillaumeGomez/sysinfo" target="_blank" rel="noreferrer">https://github.com/GuillaumeGomez/sysinfo</a></td></tr>
+<tr><td>target-features</td><td>0.1.6</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/calebzulawski/target-features" target="_blank" rel="noreferrer">https://github.com/calebzulawski/target-features</a></td></tr>
+<tr><td>thiserror</td><td>1.0.69</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/thiserror" target="_blank" rel="noreferrer">https://github.com/dtolnay/thiserror</a></td></tr>
+<tr><td>thiserror</td><td>2.0.21</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/thiserror" target="_blank" rel="noreferrer">https://github.com/dtolnay/thiserror</a></td></tr>
+<tr><td>thiserror-impl</td><td>1.0.69</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/thiserror" target="_blank" rel="noreferrer">https://github.com/dtolnay/thiserror</a></td></tr>
+<tr><td>thiserror-impl</td><td>2.0.21</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/dtolnay/thiserror" target="_blank" rel="noreferrer">https://github.com/dtolnay/thiserror</a></td></tr>
+<tr><td>tiff</td><td>0.9.1</td><td>MIT</td><td><a href="https://github.com/image-rs/image-tiff" target="_blank" rel="noreferrer">https://github.com/image-rs/image-tiff</a></td></tr>
+<tr><td>tokio</td><td>1.54.2</td><td>MIT</td><td><a href="https://github.com/tokio-rs/tokio" target="_blank" rel="noreferrer">https://github.com/tokio-rs/tokio</a></td></tr>
+<tr><td>tokio-macros</td><td>2.7.2</td><td>MIT</td><td><a href="https://github.com/tokio-rs/tokio" target="_blank" rel="noreferrer">https://github.com/tokio-rs/tokio</a></td></tr>
+<tr><td>tokio-tungstenite</td><td>0.29.0</td><td>MIT</td><td><a href="https://github.com/snapview/tokio-tungstenite" target="_blank" rel="noreferrer">https://github.com/snapview/tokio-tungstenite</a></td></tr>
+<tr><td>tower</td><td>0.5.3</td><td>MIT</td><td><a href="https://github.com/tower-rs/tower" target="_blank" rel="noreferrer">https://github.com/tower-rs/tower</a></td></tr>
+<tr><td>tower-layer</td><td>0.3.3</td><td>MIT</td><td><a href="https://github.com/tower-rs/tower" target="_blank" rel="noreferrer">https://github.com/tower-rs/tower</a></td></tr>
+<tr><td>tower-service</td><td>0.3.3</td><td>MIT</td><td><a href="https://github.com/tower-rs/tower" target="_blank" rel="noreferrer">https://github.com/tower-rs/tower</a></td></tr>
+<tr><td>tracing</td><td>0.1.45</td><td>MIT</td><td><a href="https://github.com/tokio-rs/tracing" target="_blank" rel="noreferrer">https://github.com/tokio-rs/tracing</a></td></tr>
+<tr><td>tracing-core</td><td>0.1.37</td><td>MIT</td><td><a href="https://github.com/tokio-rs/tracing" target="_blank" rel="noreferrer">https://github.com/tokio-rs/tracing</a></td></tr>
+<tr><td>tungstenite</td><td>0.29.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/snapview/tungstenite-rs" target="_blank" rel="noreferrer">https://github.com/snapview/tungstenite-rs</a></td></tr>
+<tr><td>typenum</td><td>1.20.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/paholg/typenum" target="_blank" rel="noreferrer">https://github.com/paholg/typenum</a></td></tr>
+<tr><td>unicode-ident</td><td>1.0.27</td><td>(MIT OR Apache-2.0) AND Unicode-3.0</td><td><a href="https://github.com/dtolnay/unicode-ident" target="_blank" rel="noreferrer">https://github.com/dtolnay/unicode-ident</a></td></tr>
+<tr><td>version_check</td><td>0.9.5</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/SergioBenitez/version_check" target="_blank" rel="noreferrer">https://github.com/SergioBenitez/version_check</a></td></tr>
+<tr><td>wayland-backend</td><td>0.1.2</td><td>MIT</td><td><a href="https://github.com/smithay/wayland-rs" target="_blank" rel="noreferrer">https://github.com/smithay/wayland-rs</a></td></tr>
+<tr><td>wayland-client</td><td>0.30.2</td><td>MIT</td><td><a href="https://github.com/smithay/wayland-rs" target="_blank" rel="noreferrer">https://github.com/smithay/wayland-rs</a></td></tr>
+<tr><td>wayland-protocols</td><td>0.30.1</td><td>MIT</td><td><a href="https://github.com/smithay/wayland-rs" target="_blank" rel="noreferrer">https://github.com/smithay/wayland-rs</a></td></tr>
+<tr><td>wayland-protocols-wlr</td><td>0.1.0</td><td>MIT</td><td><a href="https://github.com/smithay/wayland-rs" target="_blank" rel="noreferrer">https://github.com/smithay/wayland-rs</a></td></tr>
+<tr><td>wayland-scanner</td><td>0.30.1</td><td>MIT</td><td><a href="https://github.com/smithay/wayland-rs" target="_blank" rel="noreferrer">https://github.com/smithay/wayland-rs</a></td></tr>
+<tr><td>wayland-sys</td><td>0.30.1</td><td>MIT</td><td><a href="https://github.com/smithay/wayland-rs" target="_blank" rel="noreferrer">https://github.com/smithay/wayland-rs</a></td></tr>
+<tr><td>weezl</td><td>0.1.12</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/image-rs/weezl" target="_blank" rel="noreferrer">https://github.com/image-rs/weezl</a></td></tr>
+<tr><td>widestring</td><td>1.2.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/VoidStarKat/widestring-rs" target="_blank" rel="noreferrer">https://github.com/VoidStarKat/widestring-rs</a></td></tr>
+<tr><td>winapi</td><td>0.3.9</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/retep998/winapi-rs" target="_blank" rel="noreferrer">https://github.com/retep998/winapi-rs</a></td></tr>
+<tr><td>winapi-x86_64-pc-windows-gnu</td><td>0.4.0</td><td>MIT/Apache-2.0</td><td><a href="https://github.com/retep998/winapi-rs" target="_blank" rel="noreferrer">https://github.com/retep998/winapi-rs</a></td></tr>
+<tr><td>windows</td><td>0.51.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows</td><td>0.52.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows</td><td>0.61.3</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows</td><td>0.62.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-collections</td><td>0.2.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-collections</td><td>0.3.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-core</td><td>0.51.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-core</td><td>0.52.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-core</td><td>0.61.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-core</td><td>0.62.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-future</td><td>0.2.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-future</td><td>0.3.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-implement</td><td>0.60.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-interface</td><td>0.59.3</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-link</td><td>0.1.3</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-link</td><td>0.2.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-numerics</td><td>0.2.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-numerics</td><td>0.3.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-result</td><td>0.3.4</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-result</td><td>0.4.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-strings</td><td>0.4.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-strings</td><td>0.5.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-sys</td><td>0.61.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-targets</td><td>0.48.5</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-targets</td><td>0.52.6</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-threading</td><td>0.1.0</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows-threading</td><td>0.2.1</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows_x86_64_gnu</td><td>0.48.5</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>windows_x86_64_gnu</td><td>0.52.6</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/microsoft/windows-rs" target="_blank" rel="noreferrer">https://github.com/microsoft/windows-rs</a></td></tr>
+<tr><td>x11-dl</td><td>2.21.0</td><td>MIT</td><td><a href="https://github.com/AltF02/x11-rs.git" target="_blank" rel="noreferrer">https://github.com/AltF02/x11-rs.git</a></td></tr>
+<tr><td>x11rb</td><td>0.13.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/psychon/x11rb" target="_blank" rel="noreferrer">https://github.com/psychon/x11rb</a></td></tr>
+<tr><td>x11rb-protocol</td><td>0.13.2</td><td>MIT OR Apache-2.0</td><td><a href="https://github.com/psychon/x11rb" target="_blank" rel="noreferrer">https://github.com/psychon/x11rb</a></td></tr>
+<tr><td>xcb</td><td>1.7.1</td><td>MIT</td><td><a href="https://github.com/rust-x-bindings/rust-xcb" target="_blank" rel="noreferrer">https://github.com/rust-x-bindings/rust-xcb</a></td></tr>
+<tr><td>xkbcommon</td><td>0.9.0</td><td>MIT</td><td><a href="https://github.com/rust-x-bindings/xkbcommon-rs" target="_blank" rel="noreferrer">https://github.com/rust-x-bindings/xkbcommon-rs</a></td></tr>
+<tr><td>xkeysym</td><td>0.2.1</td><td>MIT OR Apache-2.0 OR Zlib</td><td><a href="https://github.com/notgull/xkeysym" target="_blank" rel="noreferrer">https://github.com/notgull/xkeysym</a></td></tr>
+<tr><td>zerocopy</td><td>0.8.66</td><td>BSD-2-Clause OR Apache-2.0 OR MIT</td><td><a href="https://github.com/google/zerocopy" target="_blank" rel="noreferrer">https://github.com/google/zerocopy</a></td></tr>
+<tr><td>zerocopy-derive</td><td>0.8.66</td><td>BSD-2-Clause OR Apache-2.0 OR MIT</td><td><a href="https://github.com/google/zerocopy" target="_blank" rel="noreferrer">https://github.com/google/zerocopy</a></td></tr>
+<tr><td>zlib-rs</td><td>0.6.10</td><td>Zlib</td><td><a href="https://github.com/trifectatechfoundation/zlib-rs" target="_blank" rel="noreferrer">https://github.com/trifectatechfoundation/zlib-rs</a></td></tr>
+<tr><td>zmij</td><td>1.0.23</td><td>MIT</td><td><a href="https://github.com/dtolnay/zmij" target="_blank" rel="noreferrer">https://github.com/dtolnay/zmij</a></td></tr>
+<tr><td>zune-inflate</td><td>0.2.55</td><td>MIT OR Apache-2.0 OR Zlib</td><td><a href="https://github.com/etemesi254/zune-image/tree/dev/crates/zune-inflate" target="_blank" rel="noreferrer">https://github.com/etemesi254/zune-image/tree/dev/crates/zune-inflate</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </footer>
 </div>
 
 <div id="toast"></div>

@@ -119,6 +119,8 @@ async fn main() {
 
     let app = Router::new()
         .route("/", get(web::index))
+        .route("/license", get(web::license))
+        .route("/licenses", get(web::third_party_licenses))
         .route("/favicon.ico", get(web::favicon))
         .route("/api/status", get(web::get_status))
         .route("/api/features/{feature}", post(web::set_feature))
