@@ -125,6 +125,21 @@
     transform: translateY(-1px);
   }
 
+  .notice {
+    margin-bottom: 16px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.08);
+    color: #fde68a;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .notice strong {
+    color: var(--yellow);
+  }
+
   .features {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -895,6 +910,10 @@
     </div>
   </header>
 
+  <div class="notice hidden" id="elevate-notice">
+    <strong>权限提示：</strong>当前未以管理员身份运行，可能无法控制“任务管理器”等管理员窗口。请退出后以管理员身份重新启动 LocalDesktop（启动时会弹出 UAC 确认）。
+  </div>
+
   <section class="features">
     <label class="feature-card">
       <div class="feature-info">
@@ -1354,6 +1373,10 @@
     if (!status) return;
     currentStatus = status;
     renderAddresses(status);
+    $("elevate-notice").classList.toggle(
+      "hidden",
+      !(status.platform === "windows" && status.elevated === false)
+    );
 
     for (const key of Object.keys(featureState)) {
       if (pendingFeatures.has(key)) continue;

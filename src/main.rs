@@ -1,3 +1,4 @@
+mod elevate;
 mod input;
 mod monitor;
 mod screen;
@@ -48,6 +49,8 @@ fn parse_port() -> Result<u16, String> {
                 print_help();
                 std::process::exit(0);
             }
+            // 内部参数：提权重试标记，避免 UAC 取消后循环拉起
+            "--no-elevate" => {}
             other => {
                 if let Ok(value) = other.parse::<u16>() {
                     port = Some(value);
@@ -87,6 +90,7 @@ async fn main() {
         }
     };
 
+    let elevated = elevate::ensure_elevated();
     let addresses = state::local_ipv4_addresses();
     let initial_bounds = screen::screen_bounds().ok();
 
@@ -96,6 +100,7 @@ async fn main() {
     let state = Arc::new(AppState {
         port,
         addresses: addresses.clone(),
+        elevated,
         system_enabled: AtomicBool::new(false),
         processes_enabled: AtomicBool::new(false),
         screenshot_enabled: AtomicBool::new(false),
@@ -125,10 +130,32 @@ async fn main() {
         .route("/ws/screen", get(web::ws_screen))
         .with_state(state);
 
-    let listener = match tokio::net::TcpListener::bind(("0.0.0.0", port)).await {
-        Ok(listener) => listener,
-        Err(err) => {
-            eprintln!("无法监听 0.0.0.0:{port}: {err}");
+    // 提权重启时旧进程刚退出，端口可能短暂被占用，稍作重试
+    let mut listener = None;
+    let mut last_bind_error = None;
+    for attempt in 0..20 {
+        match tokio::net::TcpListener::bind(("0.0.0.0", port)).await {
+            Ok(value) => {
+                listener = Some(value);
+                break;
+            }
+            Err(err) => {
+                last_bind_error = Some(err);
+                if attempt < 19 {
+                    tokio::time::sleep(std::time::Duration::from_millis(150)).await;
+                }
+            }
+        }
+    }
+    let listener = match listener {
+        Some(listener) => listener,
+        None => {
+            eprintln!(
+                "无法监听 0.0.0.0:{port}: {}",
+                last_bind_error
+                    .map(|err| err.to_string())
+                    .unwrap_or_else(|| "未知错误".to_string())
+            );
             std::process::exit(1);
         }
     };
@@ -142,6 +169,13 @@ async fn main() {
             println!("局域网访问: http://{ip}:{port}");
         }
         println!("本机访问: http://127.0.0.1:{port}");
+    }
+    if let Some(is_admin) = elevated {
+        if is_admin {
+            println!("管理员权限: 已获取");
+        } else {
+            println!("管理员权限: 未获取（可能无法控制任务管理器等管理员窗口）");
+        }
     }
     println!("默认所有采集/共享功能均已关闭，请在网页中按需开启。");
     let _ = std::io::stdout().flush();

@@ -142,6 +142,8 @@ pub enum InputCommand {
 pub struct AppState {
     pub port: u16,
     pub addresses: Vec<String>,
+    /// Windows 下表示是否已获得管理员权限；其他平台为 None
+    pub elevated: Option<bool>,
 
     pub system_enabled: AtomicBool,
     pub processes_enabled: AtomicBool,
@@ -177,6 +179,7 @@ pub struct StatusResponse {
     pub features: FeatureFlags,
     pub screen: Option<ScreenBounds>,
     pub mouse_available: Option<bool>,
+    pub elevated: Option<bool>,
 }
 
 pub fn now_ms() -> u64 {

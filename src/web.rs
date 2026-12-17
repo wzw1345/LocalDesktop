@@ -39,6 +39,7 @@ fn build_status(state: &AppState) -> StatusResponse {
             2 => Some(false),
             _ => None,
         },
+        elevated: state.elevated,
     }
 }
 
