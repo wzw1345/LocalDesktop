@@ -113,6 +113,14 @@ pub enum RemoteKey {
     Space,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub enum ShortcutAction {
+    Copy,
+    Paste,
+    Cut,
+    SelectAll,
+}
+
 #[derive(Clone, Debug)]
 pub enum InputCommand {
     Move {
@@ -137,6 +145,7 @@ pub enum InputCommand {
     },
     Text(String),
     Key(RemoteKey),
+    Shortcut(ShortcutAction),
 }
 
 pub struct AppState {

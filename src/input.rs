@@ -6,7 +6,7 @@ use enigo::{
     Axis, Button, Coordinate, Direction, Enigo, InputResult, Key, Keyboard, Mouse, Settings,
 };
 
-use crate::state::{AppState, InputCommand, MouseButton, RemoteKey};
+use crate::state::{AppState, InputCommand, MouseButton, RemoteKey, ShortcutAction};
 
 fn map_button(button: MouseButton) -> Button {
     match button {
@@ -33,6 +33,13 @@ fn map_key(key: RemoteKey) -> Key {
         RemoteKey::PageDown => Key::PageDown,
         RemoteKey::Space => Key::Space,
     }
+}
+
+fn with_ctrl(enigo: &mut Enigo, key: Key) -> InputResult<()> {
+    enigo.key(Key::Control, Direction::Press)?;
+    let result = enigo.key(key, Direction::Click);
+    let release = enigo.key(Key::Control, Direction::Release);
+    result.and(release)
 }
 
 fn type_text(enigo: &mut Enigo, text: &str) -> InputResult<()> {
@@ -99,6 +106,12 @@ pub fn spawn_input_thread(state: Arc<AppState>, rx: Receiver<InputCommand>) {
                     .and_then(|_| enigo.scroll(delta, Axis::Vertical)),
                 InputCommand::Text(text) => type_text(enigo, &text),
                 InputCommand::Key(key) => enigo.key(map_key(key), Direction::Click),
+                InputCommand::Shortcut(action) => match action {
+                    ShortcutAction::Copy => with_ctrl(enigo, Key::Unicode('c')),
+                    ShortcutAction::Paste => with_ctrl(enigo, Key::Unicode('v')),
+                    ShortcutAction::Cut => with_ctrl(enigo, Key::Unicode('x')),
+                    ShortcutAction::SelectAll => with_ctrl(enigo, Key::Unicode('a')),
+                },
             };
 
             if let Err(err) = result {

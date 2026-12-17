@@ -672,6 +672,32 @@
     -webkit-touch-callout: none;
   }
 
+  .screen-touch-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: crosshair;
+  }
+
+  html.sharing,
+  body.sharing {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  body.sharing input,
+  body.sharing textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
   .screen-canvas {
     display: block;
     max-width: 100%;
@@ -1100,6 +1126,7 @@
       <p class="desc">开启“屏幕共享”即可实时查看画面，远程鼠标、远程键盘会自动包含在内，无需单独开启；画面区域会屏蔽手机/平板本地的长按选中与复制，请在远端窗口内直接复制粘贴。</p>
       <div class="screen-wrap">
         <canvas id="screen-canvas" class="screen-canvas hidden"></canvas>
+        <div class="screen-touch-layer hidden" id="screen-touch-layer"></div>
         <div class="screen-overlay" id="screen-overlay">
           <div class="overlay-title">屏幕共享未开启</div>
           <div class="overlay-sub">打开上方“屏幕共享”开关开始接收画面</div>
@@ -1125,7 +1152,7 @@
             <button class="tool-btn" id="btn-wheel-up" data-mouse-action type="button" disabled>滚轮上</button>
             <button class="tool-btn" id="btn-wheel-down" data-mouse-action type="button" disabled>滚轮下</button>
           </div>
-          <div class="tool-hint">手机/平板：轻点画面 = 左键单击，上下滑动 = 滚动页面；需要拖动窗口或选中文字时开启“拖动/选择”，仅移动光标可开启“仅移动”。画面区域已屏蔽本机长按复制/选择。</div>
+          <div class="tool-hint">手机/平板：轻点画面 = 左键单击，上下滑动 = 滚动页面；长按画面 = 按住远端左键，保持按住并拖动可选中文字或拖动窗口，松手后点“复制 Ctrl+C”复制；需要右键时点“右键”按钮，仅移动光标可开启“仅移动”。</div>
         </div>
 
         <div class="tool-group">
@@ -1138,6 +1165,11 @@
             <button class="btn" id="btn-send-text" type="button" disabled>发送</button>
           </div>
           <div class="tool-row">
+            <button class="tool-btn" data-remote-shortcut="copy" type="button" disabled>复制 Ctrl+C</button>
+            <button class="tool-btn" data-remote-shortcut="paste" type="button" disabled>粘贴 Ctrl+V</button>
+            <button class="tool-btn" data-remote-shortcut="select_all" type="button" disabled>全选 Ctrl+A</button>
+          </div>
+          <div class="tool-row">
             <button class="tool-btn" data-remote-key="Backspace" type="button" disabled>退格</button>
             <button class="tool-btn" data-remote-key="Return" type="button" disabled>回车</button>
             <button class="tool-btn" data-remote-key="Tab" type="button" disabled>Tab</button>
@@ -1147,7 +1179,7 @@
             <button class="tool-btn" data-remote-key="DownArrow" type="button" disabled>↓</button>
             <button class="tool-btn" data-remote-key="RightArrow" type="button" disabled>→</button>
           </div>
-          <div class="tool-hint">手机：先轻点远端输入框获得焦点，再点此输入框调出键盘输入并发送；电脑：也可在页面空白处直接按键输入。</div>
+          <div class="tool-hint">手机：先轻点远端输入框获得焦点，再点此输入框调出键盘输入并发送；选中远端文字后点“复制 Ctrl+C”，再到远端输入框点“粘贴 Ctrl+V”。电脑：也可在页面空白处直接按键输入。</div>
         </div>
 
       </div>
@@ -1309,6 +1341,9 @@
 
   function updateFeatureUI() {
     $("btn-screenshot").disabled = !featureState.screenshot;
+    $("screen-touch-layer").classList.toggle("hidden", !featureState.share);
+    document.documentElement.classList.toggle("sharing", featureState.share);
+    document.body.classList.toggle("sharing", featureState.share);
 
     const mouseReady = featureState.share;
     const kbReady = featureState.share;
@@ -1344,6 +1379,9 @@
     textInput.disabled = !kbReady;
     $("btn-send-text").disabled = !kbReady;
     document.querySelectorAll("[data-remote-key]").forEach((btn) => {
+      btn.disabled = !kbReady;
+    });
+    document.querySelectorAll("[data-remote-shortcut]").forEach((btn) => {
       btn.disabled = !kbReady;
     });
     const kbHint = $("keyboard-hint");
@@ -1897,6 +1935,13 @@
     return true;
   }
 
+  function sendShortcut(name) {
+    if (!featureState.share) return false;
+    if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+    ws.send(JSON.stringify({ type: "shortcut", name }));
+    return true;
+  }
+
   function normCoords(event) {
     const canvas = $("screen-canvas");
     const rect = canvas.getBoundingClientRect();
@@ -1927,10 +1972,35 @@
   }
 
   const screenCanvas = $("screen-canvas");
+  const screenTouchLayer = $("screen-touch-layer");
 
   const TOUCH_SCROLL_STEP = 24;
 
-  screenCanvas.addEventListener("pointerdown", (event) => {
+  function startLeftHold(gesture) {
+    if (!gesture || gesture.moved || gesture.holdingLeft) return;
+    gesture.holdingLeft = true;
+    if (gesture.longPressTimer) {
+      clearTimeout(gesture.longPressTimer);
+      gesture.longPressTimer = null;
+    }
+    if (navigator.vibrate) {
+      try { navigator.vibrate(15); } catch (err) { /* ignore */ }
+    }
+    // 长按 = 按住远端左键，保持按住拖动即可选中文字或拖动窗口
+    sendMouse({ action: "move", x: gesture.x, y: gesture.y });
+    sendMouse({ action: "down", button: "left", x: gesture.x, y: gesture.y });
+    toast("已按住远端左键，拖动可选择内容，松手后点“复制 Ctrl+C”");
+  }
+
+  // 阻止移动端浏览器把长按识别为本机文本选择/复制菜单
+  screenTouchLayer.addEventListener("touchstart", (event) => {
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
+  screenTouchLayer.addEventListener("touchmove", (event) => {
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
+
+  screenTouchLayer.addEventListener("pointerdown", (event) => {
     if (!featureState.share) return;
     const pos = normCoords(event);
     if (!pos) return;
@@ -1944,32 +2014,39 @@
     // 手机/平板默认手势：轻点=左键单击，上下滑动=滚轮滚动（不按下左键，避免选中文字）
     if (isTouch && !moveOnlyMode && !touchDragMode) {
       if (touchGesture) return;
-      try { screenCanvas.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+      try { screenTouchLayer.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
       const gesture = {
         pointerId: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
         lastY: event.clientY,
+        x: pos.x,
+        y: pos.y,
         moved: false,
-        scrollAcc: 0
+        holdingLeft: false,
+        scrollAcc: 0,
+        longPressTimer: null
       };
+      gesture.longPressTimer = setTimeout(() => {
+        if (touchGesture === gesture) startLeftHold(gesture);
+      }, 450);
       touchGesture = gesture;
       sendMouse({ action: "move", x: pos.x, y: pos.y });
       return;
     }
 
     if (moveOnlyMode) {
-      try { screenCanvas.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+      try { screenTouchLayer.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
       scheduleMove({ x: pos.x, y: pos.y });
       return;
     }
 
-    try { screenCanvas.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+    try { screenTouchLayer.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
     pressedPointers.set(event.pointerId, { x: pos.x, y: pos.y });
     sendMouse({ action: "down", button: buttonName(event.button), x: pos.x, y: pos.y });
   });
 
-  screenCanvas.addEventListener("pointermove", (event) => {
+  screenTouchLayer.addEventListener("pointermove", (event) => {
     if (!featureState.share) return;
     const pos = normCoords(event);
     if (!pos) return;
@@ -1980,8 +2057,18 @@
       gesture.lastY = event.clientY;
       const dx = event.clientX - gesture.startX;
       const totalDy = event.clientY - gesture.startY;
-      if (!gesture.moved && Math.hypot(dx, totalDy) > 10) {
+      if (gesture.holdingLeft) {
+        gesture.x = pos.x;
+        gesture.y = pos.y;
+        scheduleMove({ x: pos.x, y: pos.y });
+        return;
+      }
+      if (!gesture.moved && Math.hypot(dx, totalDy) > 14) {
         gesture.moved = true;
+        if (gesture.longPressTimer) {
+          clearTimeout(gesture.longPressTimer);
+          gesture.longPressTimer = null;
+        }
       }
       if (gesture.moved) {
         // 手指上滑（dy < 0）对应页面向下滚动（wheel deltaY > 0）
@@ -2005,7 +2092,17 @@
     if (touchGesture && touchGesture.pointerId === event.pointerId) {
       const gesture = touchGesture;
       touchGesture = null;
-      try { screenCanvas.releasePointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+      if (gesture.longPressTimer) {
+        clearTimeout(gesture.longPressTimer);
+        gesture.longPressTimer = null;
+      }
+      try { screenTouchLayer.releasePointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+      if (gesture.holdingLeft) {
+        const pos = normCoords(event) || lastPosition;
+        gesture.holdingLeft = false;
+        sendMouse({ action: "up", button: "left", x: pos.x, y: pos.y });
+        return;
+      }
       if (event.type === "pointerup" && !gesture.moved && featureState.share) {
         const pos = normCoords(event) || lastPosition;
         sendMouse({ action: "click", button: "left", x: pos.x, y: pos.y });
@@ -2019,13 +2116,13 @@
       pressedPointers.delete(event.pointerId);
       sendMouse({ action: "up", button: buttonName(event.button), x: pos.x, y: pos.y });
     }
-    try { screenCanvas.releasePointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+    try { screenTouchLayer.releasePointerCapture(event.pointerId); } catch (err) { /* ignore */ }
   }
 
-  screenCanvas.addEventListener("pointerup", handlePointerRelease);
-  screenCanvas.addEventListener("pointercancel", handlePointerRelease);
+  screenTouchLayer.addEventListener("pointerup", handlePointerRelease);
+  screenTouchLayer.addEventListener("pointercancel", handlePointerRelease);
 
-  screenCanvas.addEventListener("wheel", (event) => {
+  screenTouchLayer.addEventListener("wheel", (event) => {
     if (!featureState.share) return;
     const pos = normCoords(event);
     if (!pos) return;
@@ -2033,9 +2130,35 @@
     sendMouse({ action: "scroll", x: pos.x, y: pos.y, deltaY: event.deltaY });
   }, { passive: false });
 
-  screenCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
-  screenCanvas.addEventListener("selectstart", (event) => event.preventDefault());
-  screenCanvas.addEventListener("dragstart", (event) => event.preventDefault());
+  let screenTouchGuardUntil = 0;
+
+  function markScreenTouch() {
+    screenTouchGuardUntil = Date.now() + 1500;
+  }
+
+  screenTouchLayer.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch" || event.pointerType === "pen") markScreenTouch();
+  }, true);
+
+  screenTouchLayer.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  screenTouchLayer.addEventListener("selectstart", (event) => event.preventDefault());
+  screenTouchLayer.addEventListener("dragstart", (event) => event.preventDefault());
+
+  document.addEventListener("selectstart", (event) => {
+    if (featureState.share && Date.now() < screenTouchGuardUntil) event.preventDefault();
+  }, true);
+
+  for (const type of ["copy", "cut"]) {
+    document.addEventListener(type, (event) => {
+      if (featureState.share && Date.now() < screenTouchGuardUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+  }
 
   // ---------------- 手机/工具栏远程控制 ----------------
 
@@ -2103,6 +2226,12 @@
   document.querySelectorAll("[data-remote-key]").forEach((btn) => {
     btn.addEventListener("click", () => {
       sendKeyboardKey(btn.dataset.remoteKey);
+    });
+  });
+
+  document.querySelectorAll("[data-remote-shortcut]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sendShortcut(btn.dataset.remoteShortcut);
     });
   });
 

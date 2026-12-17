@@ -14,7 +14,8 @@ use tokio::sync::broadcast::error::RecvError;
 
 use crate::screen;
 use crate::state::{
-    AppState, FeatureFlags, InputCommand, MouseButton, RemoteKey, ScreenEvent, StatusResponse,
+    AppState, FeatureFlags, InputCommand, MouseButton, RemoteKey, ScreenEvent, ShortcutAction,
+    StatusResponse,
 };
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
@@ -214,6 +215,7 @@ struct ClientMessage {
     delta_y: Option<f64>,
     text: Option<String>,
     key: Option<String>,
+    name: Option<String>,
 }
 
 fn map_coords(state: &AppState, nx: f64, ny: f64) -> Option<(i32, i32)> {
@@ -278,6 +280,19 @@ fn handle_client_message(state: &AppState, text: &str) {
                 return;
             };
             let _ = state.input_tx.send(InputCommand::Key(key));
+        }
+        "shortcut" => {
+            if !state.share_enabled.load(Ordering::Relaxed) {
+                return;
+            }
+            let action = match msg.name.as_deref() {
+                Some("copy") => ShortcutAction::Copy,
+                Some("paste") => ShortcutAction::Paste,
+                Some("cut") => ShortcutAction::Cut,
+                Some("select_all") => ShortcutAction::SelectAll,
+                _ => return,
+            };
+            let _ = state.input_tx.send(InputCommand::Shortcut(action));
         }
         _ => {}
     }
