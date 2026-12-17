@@ -677,6 +677,10 @@
     height: auto;
     cursor: crosshair;
     touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
     background: #000;
   }
 
@@ -1138,13 +1142,14 @@
             <span class="tool-hint" id="mouse-tools-hint">需开启屏幕共享与远程鼠标</span>
           </div>
           <div class="tool-row">
-            <button class="tool-btn" id="btn-move-mode" type="button">仅移动</button>
+            <button class="tool-btn" id="btn-move-mode" type="button" disabled>仅移动</button>
+            <button class="tool-btn" id="btn-touch-drag" type="button" disabled>拖动/选择</button>
             <button class="tool-btn" id="btn-right-click" data-mouse-action type="button" disabled>右键</button>
             <button class="tool-btn" id="btn-double-click" data-mouse-action type="button" disabled>双击</button>
             <button class="tool-btn" id="btn-wheel-up" data-mouse-action type="button" disabled>滚轮上</button>
             <button class="tool-btn" id="btn-wheel-down" data-mouse-action type="button" disabled>滚轮下</button>
           </div>
-          <div class="tool-hint">手机触控：轻点画面 = 左键单击，按住拖动 = 移动/拖拽；可先点“仅移动”定位光标，再用右键、双击或滚轮按钮操作。</div>
+          <div class="tool-hint">手机/平板：轻点画面 = 左键单击，上下滑动 = 滚动页面；需要拖动窗口或选中文字时开启“拖动/选择”，仅移动光标可开启“仅移动”。</div>
         </div>
 
         <div class="tool-group">
@@ -1200,6 +1205,8 @@
   let pressedPointers = new Map();
   let lastPosition = { x: 0.5, y: 0.5 };
   let moveOnlyMode = false;
+  let touchDragMode = false;
+  let touchGesture = null;
 
   const MAX_HIST = 60;
   const cpuHist = [];
@@ -1350,6 +1357,10 @@
     moveModeBtn.disabled = !mouseReady;
     moveModeBtn.classList.toggle("active", moveOnlyMode);
     moveModeBtn.textContent = moveOnlyMode ? "仅移动：开" : "仅移动";
+    const touchDragBtn = $("btn-touch-drag");
+    touchDragBtn.disabled = !mouseReady;
+    touchDragBtn.classList.toggle("active", touchDragMode);
+    touchDragBtn.textContent = touchDragMode ? "拖动/选择：开" : "拖动/选择";
     $("mouse-tools-hint").textContent = mouseReady ? "已就绪" : "需开启屏幕共享与远程鼠标";
 
     const textInput = $("remote-text-input");
@@ -1940,6 +1951,8 @@
 
   const screenCanvas = $("screen-canvas");
 
+  const TOUCH_SCROLL_STEP = 24;
+
   screenCanvas.addEventListener("pointerdown", (event) => {
     if (!featureState.mouse) return;
     const pos = normCoords(event);
@@ -1948,10 +1961,31 @@
     if (document.activeElement && document.activeElement.blur) {
       document.activeElement.blur();
     }
+
+    const isTouch = event.pointerType === "touch" || event.pointerType === "pen";
+
+    // 手机/平板默认手势：轻点=左键单击，上下滑动=滚轮滚动（不按下左键，避免选中文字）
+    if (isTouch && !moveOnlyMode && !touchDragMode) {
+      if (touchGesture) return;
+      try { screenCanvas.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+      touchGesture = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        lastY: event.clientY,
+        moved: false,
+        scrollAcc: 0
+      };
+      sendMouse({ action: "move", x: pos.x, y: pos.y });
+      return;
+    }
+
     if (moveOnlyMode) {
+      try { screenCanvas.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
       scheduleMove({ x: pos.x, y: pos.y });
       return;
     }
+
     try { screenCanvas.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
     pressedPointers.set(event.pointerId, { x: pos.x, y: pos.y });
     sendMouse({ action: "down", button: buttonName(event.button), x: pos.x, y: pos.y });
@@ -1961,6 +1995,28 @@
     if (!featureState.mouse) return;
     const pos = normCoords(event);
     if (!pos) return;
+
+    if (touchGesture && touchGesture.pointerId === event.pointerId) {
+      const gesture = touchGesture;
+      const dy = event.clientY - gesture.lastY;
+      gesture.lastY = event.clientY;
+      const dx = event.clientX - gesture.startX;
+      const totalDy = event.clientY - gesture.startY;
+      if (!gesture.moved && Math.hypot(dx, totalDy) > 10) {
+        gesture.moved = true;
+      }
+      if (gesture.moved) {
+        // 手指上滑（dy < 0）对应页面向下滚动（wheel deltaY > 0）
+        gesture.scrollAcc += -dy;
+        const lines = Math.trunc(gesture.scrollAcc / TOUCH_SCROLL_STEP);
+        if (lines !== 0) {
+          gesture.scrollAcc -= lines * TOUCH_SCROLL_STEP;
+          sendMouse({ action: "scroll", x: pos.x, y: pos.y, deltaY: lines * 100 });
+        }
+      }
+      return;
+    }
+
     if (pressedPointers.has(event.pointerId)) {
       pressedPointers.set(event.pointerId, { x: pos.x, y: pos.y });
     }
@@ -1968,6 +2024,17 @@
   });
 
   function handlePointerRelease(event) {
+    if (touchGesture && touchGesture.pointerId === event.pointerId) {
+      const gesture = touchGesture;
+      touchGesture = null;
+      try { screenCanvas.releasePointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+      if (event.type === "pointerup" && !gesture.moved && featureState.mouse) {
+        const pos = normCoords(event) || lastPosition;
+        sendMouse({ action: "click", button: "left", x: pos.x, y: pos.y });
+      }
+      return;
+    }
+
     if (!featureState.mouse) return;
     const pos = normCoords(event) || lastPosition;
     if (pressedPointers.has(event.pointerId)) {
@@ -1994,8 +2061,16 @@
 
   $("btn-move-mode").addEventListener("click", () => {
     moveOnlyMode = !moveOnlyMode;
+    if (moveOnlyMode) touchDragMode = false;
     updateFeatureUI();
-    toast(moveOnlyMode ? "仅移动模式：拖动画面只移动光标" : "已恢复直接触控模式");
+    toast(moveOnlyMode ? "仅移动模式：滑动画面只移动光标" : "已恢复默认触控（轻点点击、滑动滚动）");
+  });
+
+  $("btn-touch-drag").addEventListener("click", () => {
+    touchDragMode = !touchDragMode;
+    if (touchDragMode) moveOnlyMode = false;
+    updateFeatureUI();
+    toast(touchDragMode ? "拖动/选择模式：按住滑动会拖动或选中文字" : "已恢复默认触控（轻点点击、滑动滚动）");
   });
 
   $("btn-right-click").addEventListener("click", () => {
