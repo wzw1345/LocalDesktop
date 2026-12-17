@@ -22,6 +22,11 @@ release:
 	@echo "正在编译 $(RUST_PROJECT_DIR) 的release版本..."
 	@cd $(RUST_PROJECT_DIR) && cargo build --release
 
+# 构建release版本
+release-windows:
+	@echo "正在编译 $(RUST_PROJECT_DIR) 的release版本..."
+	@cd $(RUST_PROJECT_DIR) && cargo build --target x86_64-pc-windows-gnu --release
+
 # 运行debug版本
 run:
 	@echo "正在运行 $(RUST_PROJECT_DIR) 的debug版本..."
