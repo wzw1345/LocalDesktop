@@ -105,8 +105,6 @@ async fn main() {
         processes_enabled: AtomicBool::new(false),
         screenshot_enabled: AtomicBool::new(false),
         share_enabled: AtomicBool::new(false),
-        mouse_enabled: AtomicBool::new(false),
-        keyboard_enabled: AtomicBool::new(false),
         input_state: AtomicU8::new(0),
         system: std::sync::RwLock::new(None),
         processes: std::sync::RwLock::new(None),

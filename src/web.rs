@@ -30,8 +30,6 @@ fn build_status(state: &AppState) -> StatusResponse {
             processes: state.processes_enabled.load(Ordering::Relaxed),
             screenshot: state.screenshot_enabled.load(Ordering::Relaxed),
             share: state.share_enabled.load(Ordering::Relaxed),
-            mouse: state.mouse_enabled.load(Ordering::Relaxed),
-            keyboard: state.keyboard_enabled.load(Ordering::Relaxed),
         },
         screen,
         mouse_available: match state.input_state.load(Ordering::Relaxed) {
@@ -93,12 +91,6 @@ pub async fn set_feature(
         }
         "share" => {
             state.share_enabled.store(enabled, Ordering::Relaxed);
-        }
-        "mouse" => {
-            state.mouse_enabled.store(enabled, Ordering::Relaxed);
-        }
-        "keyboard" => {
-            state.keyboard_enabled.store(enabled, Ordering::Relaxed);
         }
         _ => {
             return (
@@ -169,8 +161,6 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
         "screen": state.screen_bounds.read().ok().and_then(|guard| *guard),
         "features": {
             "share": state.share_enabled.load(Ordering::Relaxed),
-            "mouse": state.mouse_enabled.load(Ordering::Relaxed),
-            "keyboard": state.keyboard_enabled.load(Ordering::Relaxed),
         }
     });
     if sender
@@ -267,7 +257,7 @@ fn handle_client_message(state: &AppState, text: &str) {
     match msg.kind.as_str() {
         "mouse" => handle_mouse_message(state, &msg),
         "text" => {
-            if !state.keyboard_enabled.load(Ordering::Relaxed) {
+            if !state.share_enabled.load(Ordering::Relaxed) {
                 return;
             }
             let Some(text) = msg.text else {
@@ -281,7 +271,7 @@ fn handle_client_message(state: &AppState, text: &str) {
             let _ = state.input_tx.send(InputCommand::Text(limited));
         }
         "key" => {
-            if !state.keyboard_enabled.load(Ordering::Relaxed) {
+            if !state.share_enabled.load(Ordering::Relaxed) {
                 return;
             }
             let Some(key) = msg.key.as_deref().and_then(parse_remote_key) else {
@@ -294,7 +284,7 @@ fn handle_client_message(state: &AppState, text: &str) {
 }
 
 fn handle_mouse_message(state: &AppState, msg: &ClientMessage) {
-    if !state.mouse_enabled.load(Ordering::Relaxed) {
+    if !state.share_enabled.load(Ordering::Relaxed) {
         return;
     }
 

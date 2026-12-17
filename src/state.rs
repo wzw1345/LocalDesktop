@@ -149,8 +149,6 @@ pub struct AppState {
     pub processes_enabled: AtomicBool,
     pub screenshot_enabled: AtomicBool,
     pub share_enabled: AtomicBool,
-    pub mouse_enabled: AtomicBool,
-    pub keyboard_enabled: AtomicBool,
     pub input_state: AtomicU8,
 
     pub system: RwLock<Option<SystemSnapshot>>,
@@ -167,8 +165,6 @@ pub struct FeatureFlags {
     pub processes: bool,
     pub screenshot: bool,
     pub share: bool,
-    pub mouse: bool,
-    pub keyboard: bool,
 }
 
 #[derive(Serialize)]

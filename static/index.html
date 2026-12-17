@@ -142,7 +142,7 @@
 
   .features {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 20px;
   }
@@ -667,6 +667,9 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   .screen-canvas {
@@ -872,7 +875,7 @@
   }
 
   @media (max-width: 1120px) {
-    .features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 920px) {
@@ -975,33 +978,6 @@
       </span>
     </label>
 
-    <label class="feature-card">
-      <div class="feature-info">
-        <div class="feature-icon">MSE</div>
-        <div>
-          <h3>远程鼠标</h3>
-          <p>网页操作鼠标</p>
-        </div>
-      </div>
-      <span class="switch">
-        <input type="checkbox" data-feature="mouse">
-        <span class="slider"></span>
-      </span>
-    </label>
-
-    <label class="feature-card">
-      <div class="feature-info">
-        <div class="feature-icon">KEY</div>
-        <div>
-          <h3>远程键盘</h3>
-          <p>输入文字与按键</p>
-        </div>
-      </div>
-      <span class="switch">
-        <input type="checkbox" data-feature="keyboard">
-        <span class="slider"></span>
-      </span>
-    </label>
   </section>
 
   <main class="grid">
@@ -1121,7 +1097,7 @@
           <span class="badge" id="share-badge">未连接</span>
         </div>
       </div>
-      <p class="desc">局域网内打开本页面，开启“屏幕共享”即可实时查看画面；开启“远程鼠标”和“远程键盘”后，可在电脑或手机网页上直接操作远端画面并输入文字。</p>
+      <p class="desc">开启“屏幕共享”即可实时查看画面，远程鼠标、远程键盘会自动包含在内，无需单独开启；画面区域会屏蔽手机/平板本地的长按选中与复制，请在远端窗口内直接复制粘贴。</p>
       <div class="screen-wrap">
         <canvas id="screen-canvas" class="screen-canvas hidden"></canvas>
         <div class="screen-overlay" id="screen-overlay">
@@ -1132,14 +1108,14 @@
       <div class="share-meta">
         <span id="share-info">—</span>
         <span id="share-fps">0 FPS</span>
-        <span id="mouse-hint">远程鼠标控制未开启</span>
+        <span id="mouse-hint">屏幕共享未开启</span>
       </div>
 
       <div class="remote-tools">
         <div class="tool-group">
           <div class="tool-title">
             <span>鼠标工具</span>
-            <span class="tool-hint" id="mouse-tools-hint">需开启屏幕共享与远程鼠标</span>
+            <span class="tool-hint" id="mouse-tools-hint">需开启屏幕共享</span>
           </div>
           <div class="tool-row">
             <button class="tool-btn" id="btn-move-mode" type="button" disabled>仅移动</button>
@@ -1149,13 +1125,13 @@
             <button class="tool-btn" id="btn-wheel-up" data-mouse-action type="button" disabled>滚轮上</button>
             <button class="tool-btn" id="btn-wheel-down" data-mouse-action type="button" disabled>滚轮下</button>
           </div>
-          <div class="tool-hint">手机/平板：轻点画面 = 左键单击，上下滑动 = 滚动页面；需要拖动窗口或选中文字时开启“拖动/选择”，仅移动光标可开启“仅移动”。</div>
+          <div class="tool-hint">手机/平板：轻点画面 = 左键单击，上下滑动 = 滚动页面；需要拖动窗口或选中文字时开启“拖动/选择”，仅移动光标可开启“仅移动”。画面区域已屏蔽本机长按复制/选择。</div>
         </div>
 
         <div class="tool-group">
           <div class="tool-title">
             <span>远程键盘</span>
-            <span class="tool-hint" id="keyboard-hint">需开启屏幕共享与远程键盘</span>
+            <span class="tool-hint" id="keyboard-hint">需开启屏幕共享</span>
           </div>
           <div class="text-row">
             <input id="remote-text-input" class="text-input" type="text" placeholder="点击远端输入框后，在此输入文字..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" disabled>
@@ -1173,6 +1149,7 @@
           </div>
           <div class="tool-hint">手机：先轻点远端输入框获得焦点，再点此输入框调出键盘输入并发送；电脑：也可在页面空白处直接按键输入。</div>
         </div>
+
       </div>
     </section>
   </main>
@@ -1185,7 +1162,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const featureState = { system: false, processes: false, screenshot: false, share: false, mouse: false, keyboard: false };
+  const featureState = { system: false, processes: false, screenshot: false, share: false };
   const pendingFeatures = new Set();
 
   let currentStatus = null;
@@ -1333,22 +1310,22 @@
   function updateFeatureUI() {
     $("btn-screenshot").disabled = !featureState.screenshot;
 
+    const mouseReady = featureState.share;
+    const kbReady = featureState.share;
+
     const mouseHint = $("mouse-hint");
-    if (featureState.mouse) {
+    if (mouseReady) {
       if (currentStatus && currentStatus.mouse_available === false) {
         mouseHint.textContent = "远程鼠标：已开启（鼠标控制初始化失败，请检查桌面环境）";
         mouseHint.classList.add("warn");
       } else {
-        mouseHint.textContent = "远程鼠标：已开启，可直接操作画面";
+        mouseHint.textContent = "远程鼠标与键盘：随屏幕共享自动开启";
         mouseHint.classList.remove("warn");
       }
     } else {
-      mouseHint.textContent = "远程鼠标控制未开启";
+      mouseHint.textContent = "屏幕共享未开启";
       mouseHint.classList.remove("warn");
     }
-
-    const mouseReady = featureState.share && featureState.mouse;
-    const kbReady = featureState.share && featureState.keyboard;
 
     document.querySelectorAll("[data-mouse-action]").forEach((btn) => {
       btn.disabled = !mouseReady;
@@ -1361,7 +1338,7 @@
     touchDragBtn.disabled = !mouseReady;
     touchDragBtn.classList.toggle("active", touchDragMode);
     touchDragBtn.textContent = touchDragMode ? "拖动/选择：开" : "拖动/选择";
-    $("mouse-tools-hint").textContent = mouseReady ? "已就绪" : "需开启屏幕共享与远程鼠标";
+    $("mouse-tools-hint").textContent = mouseReady ? "已就绪" : "需开启屏幕共享";
 
     const textInput = $("remote-text-input");
     textInput.disabled = !kbReady;
@@ -1374,7 +1351,7 @@
       kbHint.textContent = "已开启（输入初始化失败，请检查桌面环境）";
       kbHint.classList.add("warn");
     } else {
-      kbHint.textContent = kbReady ? "已就绪" : "需开启屏幕共享与远程键盘";
+      kbHint.textContent = kbReady ? "已就绪" : "需开启屏幕共享";
       kbHint.classList.remove("warn");
     }
     if (!kbReady) textInput.blur();
@@ -1421,7 +1398,7 @@
       const key = input.dataset.feature;
       const enabled = input.checked;
 
-      if (key === "mouse" && !enabled) {
+      if (key === "share" && !enabled) {
         for (const [pointerId, pos] of pressedPointers) {
           sendMouse({ action: "up", button: "left", x: pos.x, y: pos.y });
           pressedPointers.delete(pointerId);
@@ -1900,13 +1877,13 @@
   }
 
   function sendMouse(payload) {
-    if (!featureState.mouse || !featureState.share) return;
+    if (!featureState.share) return;
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
     ws.send(JSON.stringify(Object.assign({ type: "mouse" }, payload)));
   }
 
   function sendKeyboardText(text) {
-    if (!featureState.keyboard || !featureState.share) return false;
+    if (!featureState.share) return false;
     if (!ws || ws.readyState !== WebSocket.OPEN) return false;
     if (!text) return false;
     ws.send(JSON.stringify({ type: "text", text }));
@@ -1914,7 +1891,7 @@
   }
 
   function sendKeyboardKey(key) {
-    if (!featureState.keyboard || !featureState.share) return false;
+    if (!featureState.share) return false;
     if (!ws || ws.readyState !== WebSocket.OPEN) return false;
     ws.send(JSON.stringify({ type: "key", key }));
     return true;
@@ -1954,7 +1931,7 @@
   const TOUCH_SCROLL_STEP = 24;
 
   screenCanvas.addEventListener("pointerdown", (event) => {
-    if (!featureState.mouse) return;
+    if (!featureState.share) return;
     const pos = normCoords(event);
     if (!pos) return;
     event.preventDefault();
@@ -1968,7 +1945,7 @@
     if (isTouch && !moveOnlyMode && !touchDragMode) {
       if (touchGesture) return;
       try { screenCanvas.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
-      touchGesture = {
+      const gesture = {
         pointerId: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
@@ -1976,6 +1953,7 @@
         moved: false,
         scrollAcc: 0
       };
+      touchGesture = gesture;
       sendMouse({ action: "move", x: pos.x, y: pos.y });
       return;
     }
@@ -1992,7 +1970,7 @@
   });
 
   screenCanvas.addEventListener("pointermove", (event) => {
-    if (!featureState.mouse) return;
+    if (!featureState.share) return;
     const pos = normCoords(event);
     if (!pos) return;
 
@@ -2028,14 +2006,14 @@
       const gesture = touchGesture;
       touchGesture = null;
       try { screenCanvas.releasePointerCapture(event.pointerId); } catch (err) { /* ignore */ }
-      if (event.type === "pointerup" && !gesture.moved && featureState.mouse) {
+      if (event.type === "pointerup" && !gesture.moved && featureState.share) {
         const pos = normCoords(event) || lastPosition;
         sendMouse({ action: "click", button: "left", x: pos.x, y: pos.y });
       }
       return;
     }
 
-    if (!featureState.mouse) return;
+    if (!featureState.share) return;
     const pos = normCoords(event) || lastPosition;
     if (pressedPointers.has(event.pointerId)) {
       pressedPointers.delete(event.pointerId);
@@ -2048,7 +2026,7 @@
   screenCanvas.addEventListener("pointercancel", handlePointerRelease);
 
   screenCanvas.addEventListener("wheel", (event) => {
-    if (!featureState.mouse) return;
+    if (!featureState.share) return;
     const pos = normCoords(event);
     if (!pos) return;
     event.preventDefault();
@@ -2056,6 +2034,8 @@
   }, { passive: false });
 
   screenCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
+  screenCanvas.addEventListener("selectstart", (event) => event.preventDefault());
+  screenCanvas.addEventListener("dragstart", (event) => event.preventDefault());
 
   // ---------------- 手机/工具栏远程控制 ----------------
 
@@ -2097,8 +2077,8 @@
   function submitRemoteText() {
     const text = remoteTextInput.value;
     if (!text) return;
-    if (!featureState.keyboard || !featureState.share) {
-      toast("请先开启“屏幕共享”和“远程键盘”", true);
+    if (!featureState.share) {
+      toast("请先开启“屏幕共享”", true);
       return;
     }
     if (!sendKeyboardText(text)) {
@@ -2128,7 +2108,7 @@
 
   // 电脑端：焦点不在本地输入框时，可直接按键转发到远端
   document.addEventListener("keydown", (event) => {
-    if (!featureState.keyboard || !featureState.share) return;
+    if (!featureState.share) return;
     const active = document.activeElement;
     if (active) {
       const tag = active.tagName;
