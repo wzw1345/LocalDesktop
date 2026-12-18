@@ -303,6 +303,9 @@ fn run_monitor(state: Arc<AppState>) {
 
         if processes_on {
             let total_memory = sys.total_memory();
+            // sysinfo 的进程 CPU 使用率以单核为 100% 累计，多核进程会超过 100%；
+            // 除以逻辑核心数后与任务管理器的“占系统总 CPU 百分比”口径一致。
+            let cpu_count = sys.cpus().len().max(1) as f32;
             let mut processes: Vec<ProcessInfo> = sys
                 .processes()
                 .values()
@@ -311,7 +314,7 @@ fn run_monitor(state: Arc<AppState>) {
                     ProcessInfo {
                         pid: process.pid().as_u32(),
                         name: process.name().to_string_lossy().to_string(),
-                        cpu_percent: process.cpu_usage(),
+                        cpu_percent: (process.cpu_usage() / cpu_count).clamp(0.0, 100.0),
                         memory_bytes,
                         memory_percent: if total_memory > 0 {
                             memory_bytes as f64 / total_memory as f64 * 100.0

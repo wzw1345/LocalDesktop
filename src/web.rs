@@ -1,10 +1,11 @@
 use std::sync::Arc;
+use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 
 use axum::Json;
 use axum::body::Body;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use futures_util::{SinkExt, StreamExt};
@@ -15,7 +16,7 @@ use tokio::sync::broadcast::error::RecvError;
 use crate::screen;
 use crate::state::{
     AppState, FeatureFlags, InputCommand, MouseButton, RemoteKey, ScreenEvent, ShortcutAction,
-    StatusResponse,
+    StatusResponse, VideoCaps, VideoInit,
 };
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
@@ -31,7 +32,6 @@ fn build_status(state: &AppState) -> StatusResponse {
         features: FeatureFlags {
             system: state.system_enabled.load(Ordering::Relaxed),
             processes: state.processes_enabled.load(Ordering::Relaxed),
-            screenshot: state.screenshot_enabled.load(Ordering::Relaxed),
             share: state.share_enabled.load(Ordering::Relaxed),
         },
         screen,
@@ -107,11 +107,11 @@ pub async fn set_feature(
                 }
             }
         }
-        "screenshot" => {
-            state.screenshot_enabled.store(enabled, Ordering::Relaxed);
-        }
         "share" => {
             state.share_enabled.store(enabled, Ordering::Relaxed);
+            if !enabled {
+                state.force_jpeg.store(false, Ordering::Relaxed);
+            }
         }
         _ => {
             return (
@@ -135,14 +135,6 @@ pub async fn get_processes(State(state): State<Arc<AppState>>) -> Response {
 }
 
 pub async fn get_screenshot(State(state): State<Arc<AppState>>) -> Response {
-    if !state.screenshot_enabled.load(Ordering::Relaxed) {
-        return (
-            StatusCode::FORBIDDEN,
-            Json(json!({ "error": "截屏功能未开启，请先在网页中打开“屏幕截图”开关" })),
-        )
-            .into_response();
-    }
-
     let result = tokio::task::spawn_blocking(|| screen::capture_jpeg(None, 82)).await;
     match result {
         Ok(Ok(capture)) => {
@@ -169,8 +161,46 @@ pub async fn get_screenshot(State(state): State<Arc<AppState>>) -> Response {
     }
 }
 
-pub async fn ws_screen(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -> Response {
+pub async fn ws_screen(
+    ws: WebSocketUpgrade,
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    let caps = VideoCaps {
+        vp9: query.get("vp9").map(|v| v != "0").unwrap_or(true),
+    };
+    if let Ok(mut guard) = state.video_caps.write() {
+        *guard = caps;
+    }
+    if caps.vp9 {
+        // 没有其他在线客户端时，允许重新尝试视频模式
+        if state.screen_tx.receiver_count() == 0 {
+            state.force_jpeg.store(false, Ordering::Relaxed);
+        }
+    } else {
+        state.force_jpeg.store(true, Ordering::Relaxed);
+    }
     ws.on_upgrade(move |socket| handle_socket(socket, state))
+}
+
+fn video_init_text(init: &VideoInit) -> String {
+    json!({
+        "type": "video-init",
+        "codec": init.codec,
+        "mime": init.mime,
+        "encoder": init.encoder,
+        "hardware": init.hardware,
+        "width": init.width,
+        "height": init.height,
+    })
+    .to_string()
+}
+
+fn tagged_binary(tag: u8, bytes: &[u8]) -> Message {
+    let mut buf = Vec::with_capacity(1 + bytes.len());
+    buf.push(tag);
+    buf.extend_from_slice(bytes);
+    Message::Binary(buf.into())
 }
 
 async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
@@ -192,12 +222,70 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
         return;
     }
 
+    if state.force_jpeg.load(Ordering::Relaxed) {
+        let fallback = json!({
+            "type": "video-fallback",
+            "message": "当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式"
+        })
+        .to_string();
+        if sender.send(Message::Text(fallback.into())).await.is_err() {
+            return;
+        }
+    }
+
+    // 新连接若已有视频流，立即补发初始化信息与初始化段（仅当当前浏览器支持该编码）
+    let caps = state
+        .video_caps
+        .read()
+        .ok()
+        .map(|guard| *guard)
+        .unwrap_or_default();
+    let cached_init = if state.force_jpeg.load(Ordering::Relaxed) {
+        None
+    } else {
+        state
+            .video_init
+            .read()
+            .ok()
+            .and_then(|guard| guard.clone())
+            .filter(|init| init.codec == "vp9" && caps.vp9)
+    };
+    if let Some(init) = cached_init {
+        if sender
+            .send(Message::Text(video_init_text(&init).into()))
+            .await
+            .is_err()
+        {
+            return;
+        }
+        if sender
+            .send(tagged_binary(0x01, &init.init))
+            .await
+            .is_err()
+        {
+            return;
+        }
+    }
+
     loop {
         tokio::select! {
             event = rx.recv() => {
                 match event {
                     Ok(ScreenEvent::Frame(bytes)) => {
-                        if sender.send(Message::Binary(bytes)).await.is_err() {
+                        if sender.send(tagged_binary(0x00, &bytes)).await.is_err() {
+                            break;
+                        }
+                    }
+                    Ok(ScreenEvent::VideoInit(init)) => {
+                        if sender.send(Message::Text(video_init_text(&init).into())).await.is_err() {
+                            break;
+                        }
+                        if sender.send(tagged_binary(0x01, &init.init)).await.is_err() {
+                            break;
+                        }
+                    }
+                    Ok(ScreenEvent::VideoSegment(bytes)) => {
+                        if sender.send(tagged_binary(0x02, &bytes)).await.is_err() {
                             break;
                         }
                     }
@@ -313,6 +401,9 @@ fn handle_client_message(state: &AppState, text: &str) {
                 _ => return,
             };
             let _ = state.input_tx.send(InputCommand::Shortcut(action));
+        }
+        "video-unsupported" => {
+            state.force_jpeg.store(true, Ordering::Relaxed);
         }
         _ => {}
     }

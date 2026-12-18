@@ -7,6 +7,7 @@ use image::codecs::jpeg::JpegEncoder;
 use screenshots::Screen;
 
 use crate::state::{AppState, ScreenBounds, ScreenEvent};
+use crate::video;
 
 static CAPTURE_LOCK: Mutex<()> = Mutex::new(());
 
@@ -95,23 +96,25 @@ fn encode_rgb_jpeg(
     Ok(jpeg)
 }
 
-/// 截取屏幕并编码为 JPEG。`max_width` 用于屏幕共享时降低分辨率。
-pub fn capture_jpeg(max_width: Option<u32>, quality: u8) -> Result<CaptureResult> {
+/// 截取主屏幕并返回原始 RGB 数据
+pub struct CaptureFrame {
+    pub rgb: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+    pub bounds: ScreenBounds,
+}
+
+pub fn capture_rgb() -> Result<CaptureFrame> {
     let _guard = CAPTURE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
 
     #[cfg(target_os = "linux")]
     {
         match linux_x11::capture() {
             Ok(frame) => {
-                let jpeg = encode_rgb_jpeg(
-                    &frame.rgb,
-                    frame.width,
-                    frame.height,
-                    max_width,
-                    quality,
-                )?;
-                return Ok(CaptureResult {
-                    jpeg,
+                return Ok(CaptureFrame {
+                    rgb: frame.rgb,
+                    width: frame.width,
+                    height: frame.height,
                     bounds: ScreenBounds {
                         x: 0,
                         y: 0,
@@ -131,13 +134,102 @@ pub fn capture_jpeg(max_width: Option<u32>, quality: u8) -> Result<CaptureResult
     let image = screen.capture().context("截取屏幕失败")?;
     let (width, height) = image.dimensions();
     let rgb = image::DynamicImage::ImageRgba8(image).to_rgb8();
-    let jpeg = encode_rgb_jpeg(rgb.as_raw(), width, height, max_width, quality)?;
 
-    Ok(CaptureResult { jpeg, bounds })
+    Ok(CaptureFrame {
+        rgb: rgb.into_raw(),
+        width,
+        height,
+        bounds,
+    })
+}
+
+/// 截取屏幕并编码为 JPEG。`max_width` 用于屏幕共享时降低分辨率。
+pub fn capture_jpeg(max_width: Option<u32>, quality: u8) -> Result<CaptureResult> {
+    let frame = capture_rgb()?;
+    let jpeg = encode_rgb_jpeg(
+        &frame.rgb,
+        frame.width,
+        frame.height,
+        max_width,
+        quality,
+    )?;
+    Ok(CaptureResult {
+        jpeg,
+        bounds: frame.bounds,
+    })
+}
+
+fn clear_video_init(state: &AppState) {
+    if let Ok(mut guard) = state.video_init.write() {
+        *guard = None;
+    }
 }
 
 /// 屏幕共享推流循环：只有“共享开启”且“至少有一个网页订阅”时才会截屏，空闲时几乎零开销
 pub async fn stream_loop(state: Arc<AppState>) {
+    if video::ffmpeg_path().is_none() {
+        eprintln!("[screen] 未找到 ffmpeg，屏幕共享回退到 JPEG 模式");
+        jpeg_stream_loop(&state, false).await;
+        return;
+    }
+
+    loop {
+        let active = state
+            .share_enabled
+            .load(std::sync::atomic::Ordering::Relaxed)
+            && state.screen_tx.receiver_count() > 0;
+
+        if !active {
+            clear_video_init(&state);
+            state
+                .force_jpeg
+                .store(false, std::sync::atomic::Ordering::Relaxed);
+            tokio::time::sleep(Duration::from_millis(250)).await;
+            continue;
+        }
+
+        if state
+            .force_jpeg
+            .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            clear_video_init(&state);
+            jpeg_stream_loop(&state, true).await;
+            continue;
+        }
+
+        let session_state = state.clone();
+        let result = tokio::task::spawn_blocking(move || video::run_session(session_state)).await;
+
+        match result {
+            Ok(Ok(())) => {
+                clear_video_init(&state);
+            }
+            Ok(Err(err)) => {
+                let msg = format!("{err:#}");
+                eprintln!("[video] 视频编码失败，回退 JPEG 模式: {msg}");
+                clear_video_init(&state);
+                state
+                    .force_jpeg
+                    .store(true, std::sync::atomic::Ordering::Relaxed);
+                let _ = state.screen_tx.send(ScreenEvent::Error(msg));
+                jpeg_stream_loop(&state, true).await;
+            }
+            Err(err) => {
+                let msg = format!("视频编码任务异常: {err}");
+                eprintln!("[video] {msg}");
+                clear_video_init(&state);
+                state
+                    .force_jpeg
+                    .store(true, std::sync::atomic::Ordering::Relaxed);
+                let _ = state.screen_tx.send(ScreenEvent::Error(msg));
+                jpeg_stream_loop(&state, true).await;
+            }
+        }
+    }
+}
+
+/// JPEG 回退推流循环；`require_force` 为 true 时，浏览器重新支持视频后可退出回退
+async fn jpeg_stream_loop(state: &Arc<AppState>, require_force: bool) {
     let mut last_error: Option<String> = None;
 
     loop {
@@ -147,8 +239,20 @@ pub async fn stream_loop(state: Arc<AppState>) {
             && state.screen_tx.receiver_count() > 0;
 
         if !active {
+            clear_video_init(state);
+            if require_force {
+                return;
+            }
             tokio::time::sleep(Duration::from_millis(250)).await;
             continue;
+        }
+
+        if require_force
+            && !state
+                .force_jpeg
+                .load(std::sync::atomic::Ordering::Relaxed)
+        {
+            return;
         }
 
         let result = tokio::task::spawn_blocking(|| capture_jpeg(Some(1600), 62)).await;

@@ -3,6 +3,7 @@ mod input;
 mod monitor;
 mod screen;
 mod state;
+mod video;
 mod web;
 
 use std::io::Write;
@@ -94,7 +95,7 @@ async fn main() {
     let addresses = state::local_ipv4_addresses();
     let initial_bounds = screen::screen_bounds().ok();
 
-    let (screen_tx, _) = tokio::sync::broadcast::channel(4);
+    let (screen_tx, _) = tokio::sync::broadcast::channel(32);
     let (input_tx, input_rx) = std::sync::mpsc::channel();
 
     let state = Arc::new(AppState {
@@ -103,12 +104,14 @@ async fn main() {
         elevated,
         system_enabled: AtomicBool::new(false),
         processes_enabled: AtomicBool::new(false),
-        screenshot_enabled: AtomicBool::new(false),
         share_enabled: AtomicBool::new(false),
         input_state: AtomicU8::new(0),
         system: std::sync::RwLock::new(None),
         processes: std::sync::RwLock::new(None),
         screen_bounds: std::sync::RwLock::new(initial_bounds),
+        video_init: std::sync::RwLock::new(None),
+        video_caps: std::sync::RwLock::new(state::VideoCaps::default()),
+        force_jpeg: AtomicBool::new(false),
         screen_tx,
         input_tx,
     });

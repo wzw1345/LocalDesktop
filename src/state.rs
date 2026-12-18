@@ -82,9 +82,36 @@ pub struct ProcessSnapshot {
     pub top_memory: Vec<ProcessInfo>,
 }
 
+#[derive(Clone, Debug)]
+pub struct VideoInit {
+    pub codec: String,
+    pub mime: String,
+    pub encoder: String,
+    pub hardware: bool,
+    pub width: u32,
+    pub height: u32,
+    pub init: Bytes,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct VideoCaps {
+    pub vp9: bool,
+}
+
+impl Default for VideoCaps {
+    fn default() -> Self {
+        Self { vp9: true }
+    }
+}
+
 #[derive(Clone)]
 pub enum ScreenEvent {
+    /// JPEG 回退帧
     Frame(Bytes),
+    /// H.264 分片 MP4 初始化段
+    VideoInit(VideoInit),
+    /// H.264 分片 MP4 媒体分片
+    VideoSegment(Bytes),
     Error(String),
 }
 
@@ -156,13 +183,18 @@ pub struct AppState {
 
     pub system_enabled: AtomicBool,
     pub processes_enabled: AtomicBool,
-    pub screenshot_enabled: AtomicBool,
     pub share_enabled: AtomicBool,
     pub input_state: AtomicU8,
 
     pub system: RwLock<Option<SystemSnapshot>>,
     pub processes: RwLock<Option<ProcessSnapshot>>,
     pub screen_bounds: RwLock<Option<ScreenBounds>>,
+    /// 当前视频编码初始化信息，供新连接的客户端立即获取
+    pub video_init: RwLock<Option<VideoInit>>,
+    /// 当前浏览器支持的视频解码能力
+    pub video_caps: RwLock<VideoCaps>,
+    /// 浏览器不支持视频解码时强制回退到 JPEG 模式
+    pub force_jpeg: AtomicBool,
 
     pub screen_tx: broadcast::Sender<ScreenEvent>,
     pub input_tx: mpsc::Sender<InputCommand>,
@@ -172,7 +204,6 @@ pub struct AppState {
 pub struct FeatureFlags {
     pub system: bool,
     pub processes: bool,
-    pub screenshot: bool,
     pub share: bool,
 }
 

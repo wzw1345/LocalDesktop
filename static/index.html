@@ -142,7 +142,7 @@
 
   .features {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 20px;
   }
@@ -423,7 +423,7 @@
 
   .net-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -672,6 +672,11 @@
     -webkit-touch-callout: none;
   }
 
+  .screen-video {
+    object-fit: contain;
+    background: #000;
+  }
+
   .screen-touch-layer {
     position: absolute;
     inset: 0;
@@ -748,6 +753,17 @@
     margin-top: 10px;
     color: var(--muted);
     font-size: 12px;
+  }
+
+  .video-hint {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.1);
+    color: #fbbf24;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
   }
 
   .share-meta .warn {
@@ -974,7 +990,7 @@
   }
 
   @media (max-width: 1120px) {
-    .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   @media (max-width: 920px) {
@@ -1045,20 +1061,6 @@
       </div>
       <span class="switch">
         <input type="checkbox" data-feature="processes">
-        <span class="slider"></span>
-      </span>
-    </label>
-
-    <label class="feature-card">
-      <div class="feature-info">
-        <div class="feature-icon">IMG</div>
-        <div>
-          <h3>屏幕截图</h3>
-          <p>按需截取主屏幕</p>
-        </div>
-      </div>
-      <span class="switch">
-        <input type="checkbox" data-feature="screenshot">
         <span class="slider"></span>
       </span>
     </label>
@@ -1175,12 +1177,12 @@
       <div class="card-head">
         <h2>屏幕截图</h2>
         <div class="head-actions">
-          <button class="btn" id="btn-screenshot" disabled>立即截屏</button>
+          <button class="btn" id="btn-screenshot">立即截屏</button>
         </div>
       </div>
-      <p class="desc">开启“屏幕截图”开关后可按需截取当前主屏幕；关闭时不会进行任何截屏操作。</p>
+      <p class="desc">点击“立即截屏”按钮即可截取当前主屏幕，再次点击会自动覆盖上一次的截图。</p>
       <div class="shot-wrap">
-        <div class="placeholder" id="shot-placeholder">尚未截图</div>
+        <div class="placeholder" id="shot-placeholder">点击“立即截屏”截取当前主屏幕</div>
         <img id="shot-img" class="shot-img hidden" alt="屏幕截图">
       </div>
       <div class="shot-meta">
@@ -1199,6 +1201,7 @@
       <p class="desc">开启“屏幕共享”即可实时查看画面，远程鼠标、远程键盘会自动包含在内，无需单独开启；画面区域会屏蔽手机/平板本地的长按选中与复制，请在远端窗口内直接复制粘贴。</p>
       <div class="screen-wrap">
         <canvas id="screen-canvas" class="screen-canvas hidden"></canvas>
+        <video id="screen-video" class="screen-canvas screen-video hidden" autoplay muted playsinline></video>
         <div class="screen-touch-layer hidden" id="screen-touch-layer"></div>
         <div class="screen-overlay" id="screen-overlay">
           <div class="overlay-title">屏幕共享未开启</div>
@@ -1210,6 +1213,7 @@
         <span id="share-fps">0 FPS</span>
         <span id="mouse-hint">屏幕共享未开启</span>
       </div>
+      <div class="video-hint hidden" id="video-hint"></div>
 
       <div class="remote-tools">
         <div class="tool-group">
@@ -1496,7 +1500,7 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const featureState = { system: false, processes: false, screenshot: false, share: false };
+  const featureState = { system: false, processes: false, share: false };
   const pendingFeatures = new Set();
 
   let currentStatus = null;
@@ -1510,6 +1514,19 @@
   let frameStats = { count: 0, last: performance.now(), fps: 0 };
   let decoding = false;
   let pendingBlob = null;
+  let videoMode = false;
+  let videoCodec = "";
+  let videoMime = "";
+  let mediaSource = null;
+  let sourceBuffer = null;
+  let videoObjectUrl = null;
+  let pendingInitBytes = null;
+  let initAppended = false;
+  let segmentQueue = [];
+  let videoFrameStatsStarted = false;
+  let lastVideoPrune = 0;
+  let videoFallbackTimer = null;
+  let videoFallbackGuard = false;
 
   let pendingMove = null;
   let moveScheduled = false;
@@ -1642,7 +1659,6 @@
   }
 
   function updateFeatureUI() {
-    $("btn-screenshot").disabled = !featureState.screenshot;
     $("screen-touch-layer").classList.toggle("hidden", !featureState.share);
     document.documentElement.classList.toggle("sharing", featureState.share);
     document.body.classList.toggle("sharing", featureState.share);
@@ -1755,7 +1771,6 @@
         });
         pendingFeatures.delete(key);
         applyStatus(status);
-        if (key === "screenshot" && enabled) captureScreenshot();
       } catch (err) {
         pendingFeatures.delete(key);
         input.checked = !enabled;
@@ -2027,7 +2042,6 @@
   // ---------------- 屏幕截图 ----------------
 
   async function captureScreenshot() {
-    if (!featureState.screenshot) return;
     const btn = $("btn-screenshot");
     btn.disabled = true;
     btn.textContent = "截取中...";
@@ -2062,7 +2076,7 @@
       toast(err.message || "截屏失败", true);
     } finally {
       btn.textContent = "立即截屏";
-      btn.disabled = !featureState.screenshot;
+      btn.disabled = false;
     }
   }
 
@@ -2089,6 +2103,7 @@
   }
 
   function resetShareView() {
+    teardownVideo();
     const canvas = $("screen-canvas");
     canvas.classList.add("hidden");
     const ctx = canvas.getContext("2d");
@@ -2099,11 +2114,36 @@
     frameStats.last = performance.now();
     $("share-fps").textContent = "0 FPS";
     $("share-info").textContent = "—";
+    videoFallbackGuard = false;
+    hideVideoHint();
     if (shareDesired) {
       setOverlay("等待画面...", "正在连接屏幕共享");
     } else {
       setOverlay("屏幕共享未开启", "打开上方“屏幕共享”开关开始接收画面");
     }
+  }
+
+  function detectVideoCaps() {
+    if (!window.MediaSource) return { vp9: false };
+    const vp9Types = [
+      'video/webm; codecs="vp9"',
+      'video/webm; codecs="vp09.00.10.08"'
+    ];
+    return {
+      vp9: vp9Types.some((type) => MediaSource.isTypeSupported(type))
+    };
+  }
+
+  function showVideoHint(text) {
+    const hint = $("video-hint");
+    hint.textContent = text;
+    hint.classList.remove("hidden");
+  }
+
+  function hideVideoHint() {
+    const hint = $("video-hint");
+    hint.textContent = "";
+    hint.classList.add("hidden");
   }
 
   function openStream() {
@@ -2113,8 +2153,13 @@
       reconnectTimer = null;
     }
     const proto = location.protocol === "https:" ? "wss" : "ws";
-    ws = new WebSocket(proto + "://" + location.host + "/ws/screen");
-    ws.binaryType = "blob";
+    const caps = detectVideoCaps();
+    if (!caps.vp9) {
+      showVideoHint("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+    }
+    const query = "?vp9=" + (caps.vp9 ? "1" : "0");
+    ws = new WebSocket(proto + "://" + location.host + "/ws/screen" + query);
+    ws.binaryType = "arraybuffer";
     updateShareBadge("连接中...", "pending");
     setOverlay("等待画面...", "正在连接屏幕共享");
 
@@ -2160,6 +2205,198 @@
     resetShareView();
   }
 
+  function teardownVideo() {
+    const video = $("screen-video");
+    clearVideoFallbackTimer();
+    video.onerror = null;
+    videoMode = false;
+    videoCodec = "";
+    videoMime = "";
+    pendingInitBytes = null;
+    initAppended = false;
+    segmentQueue = [];
+    sourceBuffer = null;
+    lastVideoPrune = 0;
+    if (mediaSource) {
+      try {
+        if (mediaSource.readyState === "open") mediaSource.endOfStream();
+      } catch (err) { /* ignore */ }
+      mediaSource = null;
+    }
+    if (videoObjectUrl) {
+      URL.revokeObjectURL(videoObjectUrl);
+      videoObjectUrl = null;
+    }
+    video.pause();
+    video.removeAttribute("src");
+    try { video.load(); } catch (err) { /* ignore */ }
+    video.classList.add("hidden");
+    videoFrameStatsStarted = false;
+  }
+
+  function startVideoFrameStats() {
+    const video = $("screen-video");
+    if (videoFrameStatsStarted || !video.requestVideoFrameCallback) return;
+    videoFrameStatsStarted = true;
+    const onFrame = () => {
+      if (!videoMode) {
+        videoFrameStatsStarted = false;
+        return;
+      }
+      frameStats.count++;
+      const now = performance.now();
+      if (now - frameStats.last >= 1000) {
+        frameStats.fps = Math.round((frameStats.count * 1000) / (now - frameStats.last));
+        frameStats.count = 0;
+        frameStats.last = now;
+        $("share-fps").textContent = frameStats.fps + " FPS";
+      }
+      video.requestVideoFrameCallback(onFrame);
+    };
+    video.requestVideoFrameCallback(onFrame);
+  }
+
+  function pumpVideoQueue() {
+    if (!sourceBuffer || !mediaSource || mediaSource.readyState !== "open" || sourceBuffer.updating) return;
+    if (!initAppended) {
+      if (!pendingInitBytes) return;
+      try {
+        sourceBuffer.appendBuffer(pendingInitBytes);
+        pendingInitBytes = null;
+        initAppended = true;
+      } catch (err) {
+        fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+      }
+      return;
+    }
+    if (segmentQueue.length) {
+      const segment = segmentQueue.shift();
+      try {
+        sourceBuffer.appendBuffer(segment);
+      } catch (err) {
+        fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+      }
+      return;
+    }
+    const video = $("screen-video");
+    if (video.buffered.length) {
+      const start = video.buffered.start(0);
+      const end = video.buffered.end(video.buffered.length - 1);
+      if (!Number.isFinite(video.currentTime) || video.currentTime < start || end - video.currentTime > 1.5) {
+        try { video.currentTime = Math.max(start, end - 0.15); } catch (err) { /* ignore */ }
+      }
+      const now = performance.now();
+      if (start < video.currentTime - 4 && now - lastVideoPrune > 1000) {
+        lastVideoPrune = now;
+        try { sourceBuffer.remove(0, video.currentTime - 2); } catch (err) { /* ignore */ }
+      }
+    }
+  }
+
+  function handleVideoInitSegment(bytes) {
+    if (!videoMode) return;
+    pendingInitBytes = bytes;
+    initAppended = false;
+    pumpVideoQueue();
+  }
+
+  function queueVideoSegment(bytes) {
+    if (!videoMode) return;
+    if (segmentQueue.length > 60) segmentQueue.splice(0, segmentQueue.length - 60);
+    segmentQueue.push(bytes);
+    pumpVideoQueue();
+  }
+
+  function clearVideoFallbackTimer() {
+    if (videoFallbackTimer) {
+      clearTimeout(videoFallbackTimer);
+      videoFallbackTimer = null;
+    }
+  }
+
+  function fallbackToJpeg(message) {
+    if (videoFallbackGuard) return;
+    videoFallbackGuard = true;
+    clearVideoFallbackTimer();
+    teardownVideo();
+    $("screen-canvas").classList.remove("hidden");
+    showVideoHint(message || "当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "video-unsupported" }));
+    }
+    setOverlay("等待画面...", "正在切换为 JPEG 兼容模式");
+    setTimeout(() => { videoFallbackGuard = false; }, 1500);
+  }
+
+  function setupVideo(msg) {
+    const video = $("screen-video");
+    teardownVideo();
+    videoMode = true;
+    videoCodec = msg.codec || "";
+    videoMime = msg.mime || 'video/webm; codecs="vp9"';
+    frameStats.count = 0;
+    frameStats.fps = 0;
+    frameStats.last = performance.now();
+    $("share-fps").textContent = "0 FPS";
+
+    const codecLabel = "VP9";
+    const modeLabel = msg.hardware ? "硬件编码" : "软件编码";
+    $("share-info").textContent =
+      (msg.width || "?") + " × " + (msg.height || "?") + " · " +
+      codecLabel + " " + modeLabel + " (" + (msg.encoder || "ffmpeg") + ")";
+
+    if (!window.MediaSource || !videoMime || !MediaSource.isTypeSupported(videoMime)) {
+      fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+      return;
+    }
+
+    hideVideoHint();
+    $("screen-canvas").classList.add("hidden");
+    video.classList.remove("hidden");
+    hideOverlay();
+
+    video.onerror = () => {
+      if (videoMode) fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+    };
+
+    // 有些浏览器声明支持编码但实际无法解码，超时后自动回退 JPEG
+    clearVideoFallbackTimer();
+    videoFallbackTimer = setTimeout(() => {
+      const el = $("screen-video");
+      if (videoMode && (el.videoWidth === 0 || el.readyState < 2)) {
+        fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+      }
+    }, 3000);
+
+    try {
+      const ms = new MediaSource();
+      mediaSource = ms;
+      videoObjectUrl = URL.createObjectURL(ms);
+      video.src = videoObjectUrl;
+      video.muted = true;
+      video.playsInline = true;
+      ms.addEventListener("sourceopen", () => {
+        if (mediaSource !== ms) return;
+        try {
+          sourceBuffer = ms.addSourceBuffer(videoMime);
+          sourceBuffer.mode = "segments";
+          sourceBuffer.addEventListener("updateend", pumpVideoQueue);
+          sourceBuffer.addEventListener("error", () => {
+            if (videoMode) fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+          });
+        } catch (err) {
+          fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+          return;
+        }
+        pumpVideoQueue();
+        video.play().catch(() => {});
+      }, { once: true });
+      startVideoFrameStats();
+    } catch (err) {
+      fallbackToJpeg("当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
+    }
+  }
+
   function handleWsMessage(event) {
     if (typeof event.data === "string") {
       let msg = null;
@@ -2168,14 +2405,34 @@
         if (msg.screen) {
           $("share-info").textContent = "主屏 " + msg.screen.width + " × " + msg.screen.height;
         }
+      } else if (msg.type === "video-init") {
+        setupVideo(msg);
+      } else if (msg.type === "video-fallback") {
+        if (videoMode) teardownVideo();
+        showVideoHint(msg.message || "当前浏览器不支持 VP9 视频解码，已自动切换为 JPEG 画面模式");
       } else if (msg.type === "error") {
         setOverlay("截屏失败", msg.message || "");
       }
       return;
     }
 
-    pendingBlob = event.data;
-    if (!decoding) processFrames();
+    if (!(event.data instanceof ArrayBuffer)) return;
+    const bytes = new Uint8Array(event.data);
+    if (bytes.length < 1) return;
+    const tag = bytes[0];
+    const payload = event.data.slice(1);
+    if (tag === 0x00) {
+      if (videoMode) {
+        teardownVideo();
+        $("screen-canvas").classList.remove("hidden");
+      }
+      pendingBlob = new Blob([payload]);
+      if (!decoding) processFrames();
+    } else if (tag === 0x01) {
+      handleVideoInitSegment(new Uint8Array(payload));
+    } else if (tag === 0x02) {
+      queueVideoSegment(new Uint8Array(payload));
+    }
   }
 
   async function processFrames() {
@@ -2245,8 +2502,8 @@
   }
 
   function normCoords(event) {
-    const canvas = $("screen-canvas");
-    const rect = canvas.getBoundingClientRect();
+    const element = videoMode ? $("screen-video") : $("screen-canvas");
+    const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
     const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
     const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
