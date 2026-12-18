@@ -7,3 +7,8 @@ See the LICENSE file for the full license text.
 This product includes third-party open source software.
 Third-party component names, versions, licenses, and full license texts
 are listed in THIRD_PARTY_LICENSES.txt.
+
+Optional external runtime dependency:
+LocalDesktop can invoke a system-installed FFmpeg executable for VP9 video
+encoding. FFmpeg is not bundled with this project and is governed by its own
+license (LGPL/GPL depending on the FFmpeg build).
